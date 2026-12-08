@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=28" />
+  <link rel="stylesheet" href="style.css?v=29" />
 </head>
 <body class="pub" data-view="turma">
 
@@ -156,11 +156,18 @@
 
         <!-- MODO FÉRIAS (aparece no lugar de prova/grade/monitorias) -->
         <section class="ferias-box" id="ferias-box" aria-labelledby="ferias-title" hidden>
-          <span class="ferias-tag">Em férias</span>
-          <h2 id="ferias-title">Esta turma está em férias</h2>
-          <p class="muted">Provas, grade e monitorias voltam a aparecer quando o novo semestre começar. Enquanto isso, os links úteis continuam aqui embaixo.</p>
-          <!-- [CONFIRMAR] data de volta, se a turma quiser divulgar -->
-          <a class="ghost-button" href="?escolher=1"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg><span>Trocar de turma</span></a>
+          <span class="ferias-deco ferias-sun" aria-hidden="true">☀️</span>
+          <span class="ferias-deco ferias-palm" aria-hidden="true">🌴</span>
+          <span class="ferias-deco ferias-wave" aria-hidden="true">🌊</span>
+          <span class="ferias-deco ferias-drink" aria-hidden="true">🍹</span>
+          <div class="ferias-content">
+            <div class="ferias-emoji" aria-hidden="true">🏖️</div>
+            <span class="ferias-tag">Em férias</span>
+            <h2 id="ferias-title">Férias! Hora de recarregar as energias</h2>
+            <p>Provas, grade e monitorias voltam a aparecer quando o novo semestre começar. Enquanto isso, os links úteis continuam aqui embaixo. Aproveite o seu recesso!</p>
+            <!-- [CONFIRMAR] data de volta, se a turma quiser divulgar -->
+            <a class="ghost-button" href="?escolher=1"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg><span>Trocar de turma</span></a>
+          </div>
         </section>
 
         <!-- PRÓXIMA PROVA -->
