@@ -23,12 +23,12 @@ var CONFIG = {
   
     // Adicione courseId/feedUrl para integrar com o Classroom (preencha com os valores do Apps Script deploy)
     disciplinas: [
-      { nome: "Lógica Matemática para Computação",               classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
-      { nome: "Fundamentos de Desenvolvimento de Software",      classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
-      { nome: "Programação Imperativa e Funcional",              classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
-      { nome: "Interfaces Humano Computador",                    classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
-      { nome: "FP2: Gestão de Projetos",                         classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
-      { nome: "Projeto 02",                                      classroom: "https://classroom.google.com/u/3/c/", courseId: "", feedUrl: "" },
+      { nome: "Lógica Matemática para Computação",               classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
+      { nome: "Fundamentos de Desenvolvimento de Software",      classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
+      { nome: "Programação Imperativa e Funcional",              classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
+      { nome: "Interfaces Humano Computador",                    classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
+      { nome: "FP2: Gestão de Projetos",                         classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
+      { nome: "Projeto 02",                                      classroom: ""  /* [CONFIRMAR] link do curso: https://classroom.google.com/c/<codigo> */, courseId: "", feedUrl: "" },
     ],
   
     grade: [

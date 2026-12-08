@@ -1,0 +1,41 @@
+# dependências e builds
+node_modules/
+dist/
+build/
+
+# segredos e arquivos locais (NUNCA versione a chave secret / service_role do Supabase)
+.env
+.env.*
+!.env.example
+*.local
+.vercel/
+*.pem
+*.key
+
+# backups baixados pelo painel (contêm e-mails/dados da turma) e restos de teste
+backup-*.json
+*backup*.json
+*.sql.bak
+*.bak
+*.tmp
+*.orig
+*.zip
+
+# Supabase CLI (estado local)
+supabase/.temp/
+supabase/.branches/
+.supabase/
+
+# páginas e arquivos antigos guardados só no seu computador
+_arquivo/
+"CentralDesk (original)/"
+
+# sistema, editor e ferramentas
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+.claude/
+*.log

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/x-icon" href="assets/images/school_laranja.ico" />
+  <title>Pedir acesso de edição · CentralDesk</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css?v=20" />
+  <link rel="stylesheet" href="admin.css?v=9" />
+</head>
+<body class="adm-page">
+  <a class="cd-skip" href="#conteudo">Pular para o conteúdo</a>
+  <main class="adm adm-narrow" id="conteudo" tabindex="-1">
+    <div class="cd-brandbar">
+      <a class="cd-brand" href="index.html" aria-label="CentralDesk: voltar para o início do site">
+        <img class="logo-dark" src="assets/images/logo-cesar-school-branca.png" alt="" />
+        <img class="logo-light" src="assets/images/school_laranja.png" alt="" />
+        <span class="muted">CentralDesk</span>
+      </a>
+      <button type="button" class="cd-theme" data-theme-toggle aria-label="Alternar entre tema claro e escuro">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+
+    <h1>Pedir acesso</h1>
+    <p class="muted cd-intro">Preencha seus dados. Um representante ou administrador confere o pedido antes de liberar a edição da sua turma.</p>
+
+    <!-- servidor indisponível (CDN bloqueado, sem configuração) -->
+    <div class="adm-card hidden" id="c-offline" role="alert">
+      <p class="msg msg-error" id="c-offline-txt"></p>
+      <div class="adm-actions mt-12">
+        <button type="button" class="btn btn-primary" id="c-retry">Tentar de novo</button>
+      </div>
+    </div>
+
+    <form id="form-cad" class="adm-card cd-form" novalidate>
+      <fieldset>
+        <legend>Seus dados</legend>
+        <div class="cd-grid">
+          <div class="field full">
+            <label for="c-nome">Nome completo</label>
+            <input id="c-nome" name="name" required minlength="5" maxlength="120" autocomplete="name" aria-describedby="h-nome e-nome" />
+            <p class="hint" id="h-nome">Como está na matrícula.</p>
+            <p class="field-err" id="e-nome" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-email">E-mail</label>
+            <input id="c-email" name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="h-email aviso-email e-email" />
+            <p class="hint" id="h-email">Use o e-mail da faculdade (nome@cesar.school). Ajuda a aprovar mais rápido.</p>
+            <p class="msg msg-warn" id="aviso-email" aria-live="polite"></p>
+            <p class="field-err" id="e-email" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-tel">WhatsApp</label>
+            <input id="c-tel" name="tel" type="tel" maxlength="30" placeholder="(81) 90000-0000" autocomplete="tel" inputmode="tel" aria-describedby="h-tel" />
+            <!-- [CONFIRMAR] quem enxerga este número (hoje: só o administrador, na tela de pedidos) -->
+            <p class="hint" id="h-tel">Opcional. Só para a turma te achar se precisar.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Seu curso</legend>
+        <div class="cd-grid">
+          <div class="field full">
+            <label for="c-curso">Curso</label>
+            <select id="c-curso" name="curso" required aria-describedby="e-curso"></select>
+            <p class="field-err" id="e-curso" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-ingresso">Semestre de ingresso</label>
+            <select id="c-ingresso" name="ingresso" required aria-describedby="h-ingresso e-ingresso"></select>
+            <p class="hint" id="h-ingresso">Semestre em que você entrou, como 2026.1.</p>
+            <p class="field-err" id="e-ingresso" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-letra">Turma</label>
+            <select id="c-letra" name="letra" aria-describedby="h-letra">
+              <option value="">Não sei ou turma única</option>
+              <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+            </select>
+            <p class="hint" id="h-letra">Opcional. Se não souber, deixe como está.</p>
+          </div>
+          <div class="field full">
+            <label for="c-matricula">Matrícula</label>
+            <input id="c-matricula" name="matricula" maxlength="40" inputmode="numeric" autocomplete="off" aria-describedby="h-matricula" />
+            <p class="hint" id="h-matricula">Opcional. Só números.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Acesso</legend>
+        <div class="cd-grid">
+          <div class="field">
+            <label for="c-senha">Senha</label>
+            <input id="c-senha" name="new-password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="h-senha e-senha" />
+            <div class="pw-meter" id="pw-meter" data-n="0" aria-hidden="true"><i></i></div>
+            <p class="hint" id="h-senha">Mínimo de 8 caracteres.</p>
+            <p class="field-err" id="e-senha" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="c-senha2">Repetir senha</label>
+            <input id="c-senha2" name="confirm-password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="h-senha2 e-senha2" />
+            <p class="hint" id="h-senha2">Digite a senha de novo.</p>
+            <p class="field-err" id="e-senha2" role="alert"></p>
+          </div>
+          <div class="field full">
+            <label for="c-msg">Por que você quer editar?</label>
+            <input id="c-msg" name="motivo" maxlength="500" placeholder="Ex.: sou o representante da turma" autocomplete="off" />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- anti-robô: pessoas não veem este campo -->
+      <div class="sr-trap" aria-hidden="true">
+        <input id="c-site" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <button type="submit" class="btn btn-primary" id="c-enviar">Enviar pedido</button>
+        <p class="msg" id="c-msg-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="adm-card cd-success hidden" id="c-ok" tabindex="-1">
+      <svg class="ok-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>
+      <h2>Pedido enviado</h2>
+      <p>Falta pouco:</p>
+      <ol>
+        <li>Se chegar um e-mail de confirmação, clique no link dele.</li>
+        <li>Espere a aprovação.</li>
+        <li>Depois, entre no <a href="admin.html">painel</a> com seu e-mail e senha.</li>
+      </ol>
+    </div>
+
+    <p class="small muted mt-18 cd-links">Já tem conta? <a href="admin.html">Entrar no painel</a> · <a href="index.html">Voltar ao site</a></p>
+  </main>
+
+  <div class="adm-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- supabase-js em versão exata + SRI (para atualizar: troque a versão e gere o sha384 do arquivo) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cadastro.js?v=8"></script>
+</body>
+</html>
