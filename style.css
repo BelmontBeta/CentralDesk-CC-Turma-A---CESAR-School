@@ -1664,21 +1664,23 @@ body[data-view="erro"] .turma-only {
 
 .rodape-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
+  gap: 8px;
 }
 
-/* no celular os botões entram direto na linha do rodapé */
 .rodape-botoes {
-  display: contents;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
 
 .rodape-links .btn {
   min-height: 44px;
   padding: 0 18px;
   font-size: 0.9375rem;
+  white-space: nowrap;
 }
 
 .rodape-links .btn .icon {
@@ -1689,15 +1691,6 @@ body[data-view="erro"] .turma-only {
 .rodape-links .btn-tour {
   color: var(--muted);
   font-weight: 500;
-}
-
-.rodape-linkedin {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--muted);
-  font-size: 0.875rem;
-  text-underline-offset: 3px;
 }
 
 /* ══════════ BARRA DE SEÇÕES ══════════ */
@@ -2253,28 +2246,22 @@ body[data-view="erro"] .turma-only {
     text-align: center;
   }
 
-  /* botões à direita na mesma linha; o LinkedIn desce para baixo do texto central */
+  /* GitHub e LinkedIn na primeira linha, "Ver o tour de novo" na segunda, tudo à direita */
   .rodape-links {
-    display: contents;
-  }
-
-  .rodape-botoes {
-    display: flex;
     grid-row: 1;
     grid-column: 3;
     justify-self: end;
-    gap: 8px;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .rodape-botoes {
+    flex-wrap: nowrap;
   }
 
   .rodape-links .btn {
     padding: 0 12px;
     font-size: 0.875rem;
-  }
-
-  .rodape-linkedin {
-    grid-row: 2;
-    grid-column: 2;
-    justify-self: center;
   }
 
   .topo-acesso {
@@ -2390,28 +2377,6 @@ body[data-view="erro"] .turma-only {
 }
 
 @media (min-width: 1280px) {
-  /* com espaço, o LinkedIn fica discreto ao lado do GitHub */
-  .rodape-links {
-    display: flex;
-    flex-wrap: nowrap;
-    grid-row: 1;
-    grid-column: 3;
-    justify-self: end;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .rodape-botoes {
-    grid-row: auto;
-    grid-column: auto;
-  }
-
-  .rodape-linkedin {
-    grid-row: auto;
-    grid-column: auto;
-    order: -1;
-  }
-
   .subtitle {
     display: block;
   }

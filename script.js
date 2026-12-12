@@ -15,6 +15,7 @@ var DB = window.CentralDB;
 var CREDITO =
   "Feito por Caio Belmont, ex-representante de Ciência da Computação 2026.1 · CESAR School";
 var GITHUB_URL = "https://github.com/BelmontBeta";
+var LINKEDIN_URL = "https://www.linkedin.com/in/caio-belmont-29b6191aa/";
 var SPRITE_CURSOS = "assets/cursos.svg?v=7";
 
 var state = {
@@ -510,9 +511,6 @@ function resetCabecalho() {
   $("#hub-subtitle").textContent = "Provas, grade e monitorias";
   $("#turma-chip-text").textContent = "Escolher turma";
   $("#change-turma-btn").removeAttribute("aria-label");
-  // o GitHub aparece em todas as telas; o LinkedIn só na turma original
-  var linkedin = document.getElementById("linkedin-link");
-  if (linkedin) linkedin.hidden = true;
   document.title = "CentralDesk · Provas, grade e monitorias da CC Turma A | CESAR School";
   $("#footer-text").textContent = CREDITO;
   // fora da turma o site volta às cores da CESAR (a chave do último curso fica guardada)
@@ -543,19 +541,15 @@ function applyBase(cfg) {
   $("#hub-subtitle").textContent = cfg.turma + " · Semestre " + cfg.semestre;
   document.title = "CentralDesk · Provas, grade e monitorias da " + cfg.turma + " | CESAR School";
 
-  var original = !cfg.slug || (DB && cfg.slug === DB.defaultSlug);
   var ft = $("#footer-text");
   if (ft) ft.textContent = CREDITO;
 
   var github = document.getElementById("github-link");
   if (github) github.href = safeUrl(cfg.githubUrl) || GITHUB_URL;
 
+  // GitHub e LinkedIn do autor aparecem em todas as telas e turmas
   var linkedin = document.getElementById("linkedin-link");
-  var linkedinUrl = safeUrl(cfg.linkedinUrl);
-  if (linkedin) {
-    linkedin.hidden = !linkedinUrl || !original;
-    if (linkedinUrl) linkedin.href = linkedinUrl;
-  }
+  if (linkedin) linkedin.href = LINKEDIN_URL;
 
   var wa = $("#whatsapp-btn");
   var waUrl = safeUrl(cfg.whatsappLink);
