@@ -89,7 +89,7 @@ O QR Code é gerado por `api.qrserver.com` (serviço de terceiro). O endereço d
 ## Publicação (Vercel)
 
 Importe o repositório na Vercel como projeto estático (sem framework, sem build, pasta raiz). Cada push na branch principal publica de novo.
-[CONFIRMAR] endereço público definitivo e domínio.
+[centraldesk-cesar.vercel.app] endereço público definitivo e domínio.
 
 ## Imagens
 
