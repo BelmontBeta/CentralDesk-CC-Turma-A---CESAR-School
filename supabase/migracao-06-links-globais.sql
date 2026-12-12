@@ -16,6 +16,7 @@
 --   * Backfill: cria os 2 PDFs globais, liga às turmas existentes e remove os links locais
 --     duplicados, mantendo a posição que tinham. Turmas antigas NÃO ganham os 4 padrão.
 --   * RPC reordenar_links(turma, itens): reordena locais e globais de uma vez (atômica).
+--   * github_url e linkedin_url da turma passam a ser só do master (bloco 12).
 -- Modelo de permissões segue a 04: representante e master editam a turma; anon só lê.
 -- Cada bloco diz como desfazer; no fim há conferência e rollback completo (comentados).
 -- =====================================================
@@ -535,3 +536,31 @@ end $backfill$;
 -- -- snapshot_turma: rode de novo o bloco 4 da migracao-05 (tira o campo "links_globais").
 -- -- Os 4 links padrão das turmas novas são links comuns e ficam (apague pelo painel se quiser).
 -- -- Entradas "links_ordem" e "links_globais" do histórico ficam como registro.
+
+
+-- =====================================================
+-- 12. Redes da turma: github_url e linkedin_url só do master
+-- =====================================================
+-- Pedido do cliente: o rodapé usa links fixos no código e representante não grava nada nesses
+-- campos. Trigger separado, sem mexer em turmas_travar() da 04/05.
+-- auth.uid() nulo (SQL Editor, service_role, pg_cron) não é bloqueado.
+-- Desfazer: drop trigger if exists trg_turmas_travar_redes on public.turmas;
+--           drop function if exists public.turmas_travar_redes();
+create or replace function public.turmas_travar_redes() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if auth.uid() is not null and not public.is_master() and (
+       new.github_url   is distinct from old.github_url
+    or new.linkedin_url is distinct from old.linkedin_url
+  ) then
+    raise exception 'Apenas o master pode alterar este dado da turma.';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_turmas_travar_redes on public.turmas;
+create trigger trg_turmas_travar_redes
+  before update of github_url, linkedin_url on public.turmas
+  for each row execute function public.turmas_travar_redes();
+
+revoke execute on function public.turmas_travar_redes() from public, anon, authenticated;

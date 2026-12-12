@@ -545,11 +545,12 @@ function applyBase(cfg) {
   if (ft) ft.textContent = CREDITO;
 
   var github = document.getElementById("github-link");
+  // padrão do autor; o master pode trocar no painel
   if (github) github.href = safeUrl(cfg.githubUrl) || GITHUB_URL;
 
-  // GitHub e LinkedIn do autor aparecem em todas as telas e turmas
+  // GitHub e LinkedIn aparecem em todas as telas e turmas
   var linkedin = document.getElementById("linkedin-link");
-  if (linkedin) linkedin.href = LINKEDIN_URL;
+  if (linkedin) linkedin.href = safeUrl(cfg.linkedinUrl) || LINKEDIN_URL;
 
   var wa = $("#whatsapp-btn");
   var waUrl = safeUrl(cfg.whatsappLink);

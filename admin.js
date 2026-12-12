@@ -1227,7 +1227,10 @@
       { k: "ativa", l: "Turma ativa (visível)", t: "bool" },
     ];
     // só o master mexe nestes campos (o banco também bloqueia, ver migracao-04)
-    var SO_MASTER = ["semestre", "curso_id", "ingresso", "letra", "logo_dark", "logo_light", "modo_ferias", "ativa"];
+    var SO_MASTER = [
+      "semestre", "curso_id", "ingresso", "letra", "github_url", "linkedin_url",
+      "logo_dark", "logo_light", "modo_ferias", "ativa",
+    ];
 
     var f = el("form", "adm-card row-form");
     f.noValidate = true;

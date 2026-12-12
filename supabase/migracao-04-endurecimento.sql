@@ -45,7 +45,8 @@ alter table public.disciplinas add constraint disciplinas_url_http check (coales
 -- ---------- 2. Representante não mexe em campos sensíveis da turma ----------
 -- Por quê: a policy turmas_editar deixa o editor alterar qualquer coluna. Aqui só o
 -- master muda: ativa, slug, curso_id, ingresso, letra, semestre (atual), modo_ferias, logos.
--- Continuam livres para o representante: nome, whatsapp_link, github_url, linkedin_url
+-- Continuam livres para o representante: nome, whatsapp_link (github_url e linkedin_url
+-- passaram a ser só do master pela migracao-06, bloco 12)
 -- ([CONFIRMAR] com o cliente: o link do grupo de WhatsApp muda com frequência, por isso não travei).
 -- Desfazer:  drop trigger if exists trg_turmas_travar on public.turmas;
 --            drop function if exists public.turmas_travar();
