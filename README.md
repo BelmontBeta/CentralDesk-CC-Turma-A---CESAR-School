@@ -1,6 +1,6 @@
 # CentralDesk · CESAR School
 
-Site da turma: próxima prova, grade semanal, monitorias e links úteis num lugar só. Feito por colegas, para a turma. O aluno só abre o endereço, escolhe a turma e vê tudo, sem criar conta. Quem edita (representantes) pede acesso em `cadastro.html` e usa o painel em `admin.html`.
+Site da turma: próxima prova, grade semanal, monitorias e links úteis num lugar só. Feito por Caio Belmont, ex-representante de Ciência da Computação 2026.1. O aluno só abre o endereço, escolhe a turma e vê tudo, sem criar conta. Quem edita (representantes) pede acesso em `cadastro.html` e usa o painel em `admin.html`.
 
 ## Como rodar
 
@@ -11,6 +11,23 @@ python -m http.server 8000
 ```
 
 Abra `http://localhost:8000`. Não abra o `index.html` com duplo clique: o navegador bloqueia partes do site em `file://`.
+
+## Visual
+
+Design "Caderneta": cantos arredondados, sombras leves, fontes Gabarito e Onest e o laranja da CESAR
+como cor de marca. Cada curso tem um tema próprio (cores e pictograma em `assets/cursos.svg`),
+aplicado por `data-curso` no `<html>` e escolhido pelo curso da turma. Claro e escuro nas duas
+variações. A logo da CESAR School aparece no topo e no rodapé.
+
+## Tour guiado
+
+Na primeira visita, o aluno vê um tour curto do seletor e da turma. O representante vê o tour do
+painel na primeira vez, e o master vê também o de administrador. O motor está em `tour.js` e
+`tour.css` (JavaScript puro). Os roteiros ficam em `script.js` (site) e `admin.js` (painel).
+
+- Cada tour aparece uma vez por navegador (`localStorage`, chaves `CentralDesk-tour:*`).
+- Para rever: botão "Ver o tour de novo" no rodapé do site e ao lado do `?` no painel. No painel
+  a tecla `T` também reinicia. `?tour=1` na URL força o início.
 
 ## Como o site escolhe a turma
 
@@ -26,14 +43,16 @@ Turmas em modo férias mostram um aviso no lugar de prova, grade e monitorias, e
 ```
 index.html            página pública (seletor de turma + página da turma)
 style.css, script.js  visual e comportamento da página pública
-theme.js              tema claro/escuro compartilhado (index, admin, cadastro)
+theme.js              tema claro/escuro e tema por curso (index, admin, cadastro)
+tour.js, tour.css     motor do tour guiado (site e painel)
 db.js                 leitura das turmas no Supabase, com cache no aparelho
 config.js             dados de reserva (turma original) se o banco estiver fora do ar
 supabase-config.js    URL e chave PÚBLICA (anon) do Supabase
 admin.*, cadastro.*   painel de edição e pedido de acesso
 supabase/             SQL do banco (schema, migrações e seed)
 tools/gerar-seed.js   gera supabase/seed.sql a partir do config.js
-assets/               imagens e PDFs
+assets/               imagens, PDFs e cursos.svg (pictogramas dos cursos)
+.github/workflows/    tarefa que mantém o banco ativo
 ```
 
 ## Supabase
@@ -46,6 +65,22 @@ assets/               imagens e PDFs
 - `pg_cron` precisa ser ativado em Database > Extensions no Supabase. Não há aviso por e-mail hoje.
 - Links do Google Classroom: o site só mostra o selo quando o link tem o código do curso (`classroom.google.com/c/<código>`). Os links do seed no banco estão incompletos e precisam ser corrigidos pelos representantes no painel.
 - Se o banco cair, o site mostra os últimos dados salvos no aparelho, com o horário. Se a turma não existir ou estiver oculta, o site não usa cache nem `config.js`: mostra o seletor.
+
+## Manter o banco ativo
+
+No plano gratuito, o Supabase pausa o projeto após 7 dias sem atividade. O workflow
+`.github/workflows/manter-banco-ativo.yml` faz uma consulta leve a cada 3 dias e falha se o banco
+não responder 200. Usa só a chave pública. Depois do primeiro push, rode uma vez em
+Actions > "Manter banco ativo" > Run workflow para confirmar. O GitHub desativa tarefas agendadas
+após 60 dias sem atividade no repositório; se isso ocorrer, reative na aba Actions.
+
+## Painel
+
+- Representante edita só a própria turma (2 por turma). Master tem visão geral, pedidos, membros,
+  cursos, ciclo do semestre e histórico com desfazer.
+- No celular as abas viram uma barra "Seção" que abre um painel; no desktop ficam em linha.
+- Turmas de exemplo: `supabase/exemplo-turmas-design-si.sql` cria uma turma genérica de Design e uma
+  de SI, só para existirem.
 
 ## Privacidade
 
@@ -62,7 +97,10 @@ Os logos em `assets/images/*.png` pesam cerca de 200 KB cada. Se quiser reduzir,
 
 ## Contato
 
-[CONFIRMAR] canal de contato da equipe (e-mail ou grupo). Dúvidas sobre a sua turma: fale com o representante.
+Quer sugerir uma melhoria, acrescentar algo ou fazer um comentário? Fale com Caio Belmont pelo
+[Slack da CESAR School](https://cesarschool.slack.com/team/U0A60MGJS13) ou pelo e-mail
+chsb@cesar.school. Dúvidas sobre a sua turma: fale com o
+representante dela.
 
 ## Licença
 

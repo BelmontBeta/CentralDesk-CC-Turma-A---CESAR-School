@@ -16,20 +16,48 @@
    ===================================================== */
 (function () {
   var S = window.SUPABASE || {};
-  var DIAS = { 1: "Segunda", 2: "Terça", 3: "Quarta", 4: "Quinta", 5: "Sexta", 6: "Sábado", 7: "Domingo" };
+  var DIAS = {
+    1: "Segunda",
+    2: "Terça",
+    3: "Quarta",
+    4: "Quinta",
+    5: "Sexta",
+    6: "Sábado",
+    7: "Domingo",
+  };
   var CHAVE_ESCOLHA = "centraldesk:turma-escolhida";
   var CHAVE_LISTA = "centraldesk:turmas";
   var TIMEOUT_MS = 8000;
 
   /* ---------- helpers ---------- */
 
-  function hhmm(t) { return String(t).slice(0, 5); }
+  function hhmm(t) {
+    return String(t).slice(0, 5);
+  }
 
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function lsGet(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }
+  function lsSet(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {}
+  }
+  function lsDel(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {}
+  }
 
-  function limparSlug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, ""); }
+  function limparSlug(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "");
+  }
 
   // só deixa passar http, https, mailto, tel e caminhos relativos do próprio site
   function safeUrl(u) {
@@ -39,13 +67,23 @@
     try {
       var p = new URL(u, location.href).protocol;
       return /^(https?:|mailto:|tel:)$/.test(p) ? u : "";
-    } catch (e) { return ""; }
+    } catch (e) {
+      return "";
+    }
   }
 
-  function slugDaUrl() { return limparSlug(new URLSearchParams(location.search).get("t")); }
-  function turmaLembrada() { return limparSlug(lsGet(CHAVE_ESCOLHA)); }
-  function lembrarTurma(slug) { if (slug) lsSet(CHAVE_ESCOLHA, slug); }
-  function esquecerTurma() { lsDel(CHAVE_ESCOLHA); }
+  function slugDaUrl() {
+    return limparSlug(new URLSearchParams(location.search).get("t"));
+  }
+  function turmaLembrada() {
+    return limparSlug(lsGet(CHAVE_ESCOLHA));
+  }
+  function lembrarTurma(slug) {
+    if (slug) lsSet(CHAVE_ESCOLHA, slug);
+  }
+  function esquecerTurma() {
+    lsDel(CHAVE_ESCOLHA);
+  }
 
   /* ---------- cache com horário ---------- */
 
@@ -70,40 +108,67 @@
 
   function rest(caminho) {
     var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    var timer = setTimeout(function () {
+      ctl.abort();
+    }, TIMEOUT_MS);
     return fetch(S.url + "/rest/v1/" + caminho, {
       signal: ctl.signal,
       headers: { apikey: S.anonKey, Authorization: "Bearer " + S.anonKey },
-    }).then(function (r) {
-      clearTimeout(timer);
-      if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-      return r.json();
-    }, function (err) { clearTimeout(timer); throw err; });
+    }).then(
+      function (r) {
+        clearTimeout(timer);
+        if (!r.ok) {
+          var e = new Error("HTTP " + r.status);
+          e.status = r.status;
+          throw e;
+        }
+        return r.json();
+      },
+      function (err) {
+        clearTimeout(timer);
+        throw err;
+      },
+    );
   }
 
   /* ---------- turma completa ---------- */
 
   function montarConfig(t) {
-    var porOrdem = function (a, b) { return a.ordem - b.ordem; };
+    var porOrdem = function (a, b) {
+      return a.ordem - b.ordem;
+    };
     var aulasT = t.aulas || [];
 
     var grade = [];
     for (var d = 1; d <= 7; d++) {
-      var aulas = aulasT.filter(function (a) { return a.dia_semana === d; })
-        .sort(function (a, b) { return a.inicio < b.inicio ? -1 : 1; });
+      var aulas = aulasT
+        .filter(function (a) {
+          return a.dia_semana === d;
+        })
+        .sort(function (a, b) {
+          return a.inicio < b.inicio ? -1 : 1;
+        });
       if (!aulas.length) continue;
-      var dia = { dia: DIAS[d], aulas: aulas.map(function (a) {
-        var o = {
-          horario: hhmm(a.inicio) + " – " + hhmm(a.fim),
-          disciplina: (a.disciplinas && a.disciplinas.nome) || "",
-          sala: a.sala || "",
-        };
-        if (a.aviso)  o.aviso = true;
-        if (a.online) o.online = true;
-        return o;
-      }) };
+      var dia = {
+        dia: DIAS[d],
+        aulas: aulas.map(function (a) {
+          var o = {
+            horario: hhmm(a.inicio) + " – " + hhmm(a.fim),
+            disciplina: (a.disciplinas && a.disciplinas.nome) || "",
+            sala: a.sala || "",
+          };
+          if (a.aviso) o.aviso = true;
+          if (a.online) o.online = true;
+          return o;
+        }),
+      };
       // dia só com aulas online ganha o emoji de descanso
-      if (aulas.every(function (a) { return a.online; })) dia.emoji = "🛋️";
+      if (
+        aulas.every(function (a) {
+          return a.online;
+        })
+      )
+        dia.emoji = "🛋️";
       grade.push(dia);
     }
 
@@ -112,6 +177,9 @@
       semestre: t.semestre,
       slug: t.slug,
       modoFerias: !!t.modo_ferias,
+      curso: t.cursos
+        ? { nome: t.cursos.nome, sigla: t.cursos.sigla || "", nivel: t.cursos.nivel || "" }
+        : null,
       whatsappLink: safeUrl(t.whatsapp_link),
       githubUrl: safeUrl(t.github_url),
       linkedinUrl: safeUrl(t.linkedin_url),
@@ -120,35 +188,69 @@
         return { label: l.rotulo, url: safeUrl(l.url), icon: l.icone, type: l.tipo };
       }),
       disciplinas: (t.disciplinas || []).sort(porOrdem).map(function (x) {
-        return { nome: x.nome, classroom: safeUrl(x.classroom_url || ""), courseId: x.course_id || "", feedUrl: x.feed_url || "" };
+        return {
+          nome: x.nome,
+          classroom: safeUrl(x.classroom_url || ""),
+          courseId: x.course_id || "",
+          feedUrl: x.feed_url || "",
+        };
       }),
       grade: grade,
       provas: (t.avaliacoes || []).map(function (p) {
-        return { data: p.data, disciplina: (p.disciplinas && p.disciplinas.nome) || "", tipo: p.tipo, horario: p.horario, sala: p.sala || "" };
+        return {
+          data: p.data,
+          disciplina: (p.disciplinas && p.disciplinas.nome) || "",
+          tipo: p.tipo,
+          horario: p.horario,
+          sala: p.sala || "",
+        };
       }),
       monitorias: (t.monitorias || []).map(function (m) {
-        return { disciplina: (m.disciplinas && m.disciplinas.nome) || "", dia: m.dia, horario: m.horario, sala: m.sala || "" };
+        return {
+          disciplina: (m.disciplinas && m.disciplinas.nome) || "",
+          dia: m.dia,
+          horario: m.horario,
+          sala: m.sala || "",
+        };
       }),
     };
   }
 
   function buscarTurma(slug) {
-    var select = "*,disciplinas(*),links(*),aulas(*,disciplinas(nome)),avaliacoes(*,disciplinas(nome)),monitorias(*,disciplinas(nome))";
-    return rest("turmas?slug=eq." + encodeURIComponent(slug) + "&ativa=eq.true&select=" + encodeURIComponent(select))
-      .then(function (rows) { return rows.length ? montarConfig(rows[0]) : null; });
+    var base =
+      "*,disciplinas(*),links(*),aulas(*,disciplinas(nome))," +
+      "avaliacoes(*,disciplinas(nome)),monitorias(*,disciplinas(nome))";
+    var caminho = "turmas?slug=eq." + encodeURIComponent(slug) + "&ativa=eq.true&select=";
+    var comCurso = base.replace("*,", "*,cursos(nome,sigla,nivel),");
+    return rest(caminho + encodeURIComponent(comCurso))
+      .catch(function (err) {
+        // banco sem a migração 03 (tabela de cursos): tenta sem o curso
+        if (err && (err.status === 400 || err.status === 404))
+          return rest(caminho + encodeURIComponent(base));
+        throw err;
+      })
+      .then(function (rows) {
+        return rows.length ? montarConfig(rows[0]) : null;
+      });
   }
 
   function carregarTurma(slug) {
     var chave = "centraldesk:" + slug;
     var c = lerCache(chave, "cfg");
-    var rede = buscarTurma(slug).then(function (cfg) {
-      if (!cfg) { lsDel(chave); return { status: "nao-encontrada" }; }
-      gravarCache(chave, "cfg", cfg);
-      return { status: "ok", cfg: cfg };
-    }, function (err) {
-      console.warn("[CentralDesk] banco indisponível:", err && err.message);
-      return { status: "erro", erro: err };
-    });
+    var rede = buscarTurma(slug).then(
+      function (cfg) {
+        if (!cfg) {
+          lsDel(chave);
+          return { status: "nao-encontrada" };
+        }
+        gravarCache(chave, "cfg", cfg);
+        return { status: "ok", cfg: cfg };
+      },
+      function (err) {
+        console.warn("[CentralDesk] banco indisponível:", err && err.message);
+        return { status: "erro", erro: err };
+      },
+    );
     return { cache: c ? { cfg: c.dados, em: c.em } : null, rede: rede };
   }
 
@@ -163,7 +265,9 @@
       ingresso: t.ingresso || "",
       letra: t.letra || "",
       ferias: !!t.modo_ferias,
-      curso: c ? { nome: c.nome, sigla: c.sigla || "", nivel: c.nivel || "", ordem: c.ordem || 0 } : null,
+      curso: c
+        ? { nome: c.nome, sigla: c.sigla || "", nivel: c.nivel || "", ordem: c.ordem || 0 }
+        : null,
     };
   }
 
@@ -171,22 +275,29 @@
     var completo = "slug,nome,semestre,ingresso,letra,modo_ferias,cursos(nome,sigla,nivel,ordem)";
     var basico = "slug,nome,semestre,modo_ferias";
     var base = "turmas?ativa=eq.true&order=nome.asc&select=";
-    return rest(base + encodeURIComponent(completo)).catch(function (err) {
-      // banco sem a migração 03 (colunas de curso): tenta só o básico
-      if (err && (err.status === 400 || err.status === 404)) return rest(base + basico);
-      throw err;
-    }).then(function (rows) { return rows.map(normalizarTurma); });
+    return rest(base + encodeURIComponent(completo))
+      .catch(function (err) {
+        // banco sem a migração 03 (colunas de curso): tenta só o básico
+        if (err && (err.status === 400 || err.status === 404)) return rest(base + basico);
+        throw err;
+      })
+      .then(function (rows) {
+        return rows.map(normalizarTurma);
+      });
   }
 
   function listarTurmas() {
     var c = lerCache(CHAVE_LISTA, "lista");
-    var rede = buscarLista().then(function (lista) {
-      gravarCache(CHAVE_LISTA, "lista", lista);
-      return { status: "ok", lista: lista };
-    }, function (err) {
-      console.warn("[CentralDesk] lista de turmas indisponível:", err && err.message);
-      return { status: "erro", erro: err };
-    });
+    var rede = buscarLista().then(
+      function (lista) {
+        gravarCache(CHAVE_LISTA, "lista", lista);
+        return { status: "ok", lista: lista };
+      },
+      function (err) {
+        console.warn("[CentralDesk] lista de turmas indisponível:", err && err.message);
+        return { status: "erro", erro: err };
+      },
+    );
     return { cache: c ? { lista: c.dados, em: c.em } : null, rede: rede };
   }
 
@@ -194,7 +305,16 @@
   function listaConfig() {
     var cfg = window.CONFIG;
     if (!cfg || !S.defaultSlug) return [];
-    return [{ slug: limparSlug(S.defaultSlug), nome: cfg.turma, semestre: cfg.semestre || "", ingresso: "", letra: "", curso: null }];
+    return [
+      {
+        slug: limparSlug(S.defaultSlug),
+        nome: cfg.turma,
+        semestre: cfg.semestre || "",
+        ingresso: "",
+        letra: "",
+        curso: null,
+      },
+    ];
   }
 
   window.CentralDB = {

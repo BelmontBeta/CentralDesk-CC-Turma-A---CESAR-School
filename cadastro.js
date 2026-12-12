@@ -71,6 +71,7 @@
     if (!sb) return;
     sb.from("cursos").select("id,nivel,sigla,nome,ordem").eq("ativo", true).order("ordem").then(function (r) {
       if (r.error) throw r.error;
+      (r.data || []).forEach(function (c) { cursosPorId[c.id] = c; });
       Object.keys(NIVEIS).forEach(function (n) {
         var grupo = document.createElement("optgroup");
         grupo.label = NIVEIS[n];
@@ -81,11 +82,32 @@
       });
       aplicarRascunho(["#c-curso"]);
       cursoCarregado = true;
+      previaDoCurso();
     }).catch(function (e) {
       console.error("[cadastro] cursos:", e);
       offline("Não conseguimos carregar a lista de cursos. Recarregue a página.");
     });
   }
+
+  /* prévia do tema do curso: só o atributo no <html>, sem gravar no localStorage do site */
+  var cursosPorId = {};
+  function previaDoCurso() {
+    var tema = window.CDTheme && window.CDTheme.curso;
+    var raiz = document.documentElement;
+    var caixa = $("#c-previa");
+    var curso = cursosPorId[selCurso.value];
+    var chave = curso && tema && tema.chave ? tema.chave(curso) : "";
+    if (chave) raiz.setAttribute("data-curso", chave);
+    else raiz.removeAttribute("data-curso");
+    caixa.classList.toggle("hidden", !chave);
+    if (!chave) return;
+    $("#c-previa-uso").setAttribute("href", "assets/cursos.svg?v=7#cur-" + chave);
+    $("#c-previa-txt").textContent = curso.nome;
+  }
+
+  // começa neutro: o theme.js pode ter lido um curso lembrado do site público
+  document.documentElement.removeAttribute("data-curso");
+  selCurso.addEventListener("change", previaDoCurso);
   carregarCursos();
 
   // semestres de ingresso: do mais recente para o mais antigo

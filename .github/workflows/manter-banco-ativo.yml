@@ -1,0 +1,31 @@
+# Mantém o projeto Supabase ativo: faz uma consulta leve a cada 3 dias.
+# O plano gratuito pausa o projeto após 7 dias sem atividade.
+name: Manter banco ativo
+
+on:
+  schedule:
+    # a cada 3 dias, às 12:00 UTC
+    - cron: "0 12 */3 * *"
+  # permite rodar à mão pela aba Actions
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco
+        env:
+          # valores públicos (iguais aos de supabase-config.js); nunca use a chave secret aqui
+          SUPABASE_URL: https://ywdvedtcuvrtpjubiprv.supabase.co
+          SUPABASE_KEY: sb_publishable_DXqndSeyRNgMMabJ0tn5XQ_13yyJe9f
+        run: |
+          status=$(curl --silent --show-error --output /dev/null \
+            --write-out "%{http_code}" --max-time 30 --retry 3 --retry-delay 10 \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/turmas?select=slug&limit=1")
+          echo "Resposta do Supabase: $status"
+          if [ "$status" != "200" ]; then
+            echo "O banco não respondeu como esperado."
+            exit 1
+          fi

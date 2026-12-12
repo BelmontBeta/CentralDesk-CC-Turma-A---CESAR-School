@@ -1,0 +1,306 @@
+/* =====================================================
+   tour.css — estilo do tour guiado (par do tour.js).
+   Usa as variáveis do style.css; cada uma tem um valor de reserva.
+   ===================================================== */
+
+/* ══════════ RAIZ E CAMADAS ══════════ */
+
+.cdtour-raiz {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+  color: var(--text, #2a2420);
+  font-family: var(--font, inherit);
+}
+
+.cdtour-raiz.cdtour-aberto {
+  opacity: 1;
+}
+
+/* camada que impede cliques na página, sem fechar o tour */
+.cdtour-bloqueio {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: auto;
+}
+
+/* ══════════ RECORTE (SPOTLIGHT) ══════════ */
+
+.cdtour-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: var(--r-md, 14px);
+  box-shadow:
+    0 0 0 2px var(--accent, #f26b1d),
+    0 0 0 9999px var(--overlay, rgba(42, 36, 32, 0.45));
+  pointer-events: none;
+}
+
+.cdtour-central .cdtour-spot {
+  box-shadow: 0 0 0 9999px var(--overlay, rgba(42, 36, 32, 0.45));
+}
+
+.cdtour-anima .cdtour-spot {
+  transition:
+    left 200ms ease,
+    top 200ms ease,
+    width 200ms ease,
+    height 200ms ease;
+}
+
+/* ══════════ BALÃO ══════════ */
+
+.cdtour-balao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--border-soft, rgba(42, 36, 32, 0.12));
+  border-radius: var(--r-lg, 22px);
+  background: var(--bg-up, #ffffff);
+  box-shadow: var(--sh-2, 0 6px 18px rgba(60, 40, 20, 0.08));
+  color: var(--text, #2a2420);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 150ms ease;
+}
+
+.cdtour-balao.cdtour-visivel {
+  opacity: 1;
+}
+
+.cdtour-corpo {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 14px 18px 16px;
+  border-radius: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ══════════ SETA ══════════ */
+
+.cdtour-seta {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  background: var(--bg-up, #ffffff);
+  border: 1px solid var(--border-soft, rgba(42, 36, 32, 0.12));
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.cdtour-balao[data-lado="bottom"] .cdtour-seta {
+  top: -7px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.cdtour-balao[data-lado="top"] .cdtour-seta {
+  bottom: -7px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.cdtour-balao[data-lado="right"] .cdtour-seta {
+  left: -7px;
+  border-top: 0;
+  border-right: 0;
+}
+
+.cdtour-balao[data-lado="left"] .cdtour-seta {
+  right: -7px;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+.cdtour-balao:not([data-lado]) .cdtour-seta,
+.cdtour-balao[data-lado="centro"] .cdtour-seta {
+  display: none;
+}
+
+/* ══════════ CONTEÚDO ══════════ */
+
+.cdtour-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cdtour-passo {
+  color: var(--muted, #6b625a);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.cdtour-barras {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 14px;
+}
+
+.cdtour-barra {
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-soft, #ece8e3);
+}
+
+.cdtour-barra.cdtour-feita {
+  background: var(--curso, var(--accent-text, #b84a0b));
+}
+
+.cdtour-titulo {
+  margin: 0 0 6px;
+  color: var(--text, #2a2420);
+  font-family: var(--font-titulo, inherit);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cdtour-texto {
+  margin: 0;
+  color: var(--text, #2a2420);
+  font-size: 0.9375rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cdtour-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ══════════ BOTÕES ══════════ */
+
+.cdtour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-soft, rgba(42, 36, 32, 0.12));
+  border-radius: var(--r-md, 14px);
+  background: transparent;
+  color: var(--text, #2a2420);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.cdtour-btn:hover {
+  background: var(--bg-soft, #ece8e3);
+}
+
+.cdtour-btn[hidden] {
+  display: none;
+}
+
+.cdtour-btn-primario {
+  border-color: transparent;
+  background: var(--accent, #f26b1d);
+  color: var(--accent-ink, #2a1608);
+}
+
+.cdtour-btn-primario:hover {
+  background: var(--accent, #f26b1d);
+  filter: brightness(1.06);
+}
+
+/* "Pular tour" fica no topo, discreto, mas com área de toque de 44px */
+.cdtour-btn-pular {
+  margin: -6px -10px -6px 0;
+  padding: 0 10px;
+  border-color: transparent;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ══════════ FOCO ══════════ */
+
+.cdtour-raiz :focus-visible {
+  outline: 3px solid var(--accent-text, #b84a0b);
+  outline-offset: 2px;
+}
+
+.cdtour-balao:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ══════════ CELULAR: BALÃO VIRA FOLHA ══════════ */
+
+.cdtour-balao.cdtour-folha {
+  right: max(8px, env(safe-area-inset-right, 0px));
+  left: max(8px, env(safe-area-inset-left, 0px));
+  width: auto;
+  max-width: none;
+}
+
+.cdtour-balao.cdtour-folha .cdtour-seta {
+  display: none;
+}
+
+/* ══════════ APOIO ══════════ */
+
+.cdtour-anuncio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ══════════ MOVIMENTO REDUZIDO ══════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .cdtour-raiz,
+  .cdtour-balao,
+  .cdtour-btn,
+  .cdtour-anima .cdtour-spot {
+    transition: none;
+  }
+}
+
+/* ══════════ DESKTOP: FAIXA FIXA PARA ALVOS GRANDES ══════════ */
+
+.cdtour-balao.cdtour-faixa {
+  width: min(520px, calc(100% - 16px));
+  margin: 0 auto;
+}
