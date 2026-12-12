@@ -59,7 +59,7 @@ assets/               imagens, PDFs e cursos.svg (pictogramas dos cursos)
 
 - O site público só usa a chave **anon/publishable**, que pode ficar no código. Quem protege os dados são as regras RLS do banco (`supabase/schema.sql`).
 - **Nunca** coloque a chave `secret`/`service_role` neste repositório.
-- Ordem dos SQL no SQL Editor: `schema.sql`, `seed.sql` (opcional), `migracao-02-solicitacoes.sql`, `migracao-03-cursos.sql`, `migracao-04-endurecimento.sql` (rode uma vez só), a consulta de verificação de dados cruzados entre turmas (comentário "Verificação de segurança" no início da `migracao-05`) e, por fim, `migracao-05-ciclo-semestre.sql`. Nenhuma foi rodada ainda por quem manteve o código.
+- Ordem dos SQL no SQL Editor: `schema.sql`, `seed.sql` (opcional), `migracao-02-solicitacoes.sql`, `migracao-03-cursos.sql`, `migracao-04-endurecimento.sql` (rode uma vez só), a consulta de verificação de dados cruzados entre turmas (comentário "Verificação de segurança" no início da `migracao-05`) e `migracao-05-ciclo-semestre.sql` e depois `migracao-06-links-globais.sql`. Não rode o `seed.sql` depois da 06 (duplicaria os 4 links padrão). Nenhuma foi rodada ainda por quem manteve o código.
 - Ciclo do semestre: o master "vira o semestre" e a turma entra em modo férias (nada é apagado). Representantes podem tirar a turma do modo férias se ainda tem aula.
 - Ao "iniciar novo período", fica agendada uma limpeza 48h depois (o painel avisa para baixar o backup). O job `pg_cron` roda a cada 15 minutos, guarda um snapshot e apaga provas, monitorias, grade e disciplinas; turma, membros e links ficam.
 - `pg_cron` precisa ser ativado em Database > Extensions no Supabase. Não há aviso por e-mail hoje.

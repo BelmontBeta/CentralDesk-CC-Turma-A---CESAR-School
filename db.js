@@ -133,6 +133,29 @@
 
   /* ---------- turma completa ---------- */
 
+  // atalhos da turma + atalhos globais (fixos), na ordem única da turma.
+  // Empate: locais primeiro, depois pelo rótulo.
+  function mesclarLinks(locais, globais) {
+    var itens = [];
+    (locais || []).forEach(function (l) {
+      itens.push({ ordem: l.ordem, fixo: false, l: l });
+    });
+    (globais || []).forEach(function (g) {
+      var l = Array.isArray(g.links_globais) ? g.links_globais[0] : g.links_globais;
+      if (l) itens.push({ ordem: g.ordem, fixo: true, l: l });
+    });
+    itens.sort(function (a, b) {
+      if (a.ordem !== b.ordem) return a.ordem - b.ordem;
+      if (a.fixo !== b.fixo) return a.fixo ? 1 : -1;
+      return String(a.l.rotulo).localeCompare(String(b.l.rotulo), "pt-BR");
+    });
+    return itens.map(function (i) {
+      var link = { label: i.l.rotulo, url: safeUrl(i.l.url), icon: i.l.icone, type: i.l.tipo };
+      if (i.fixo) link.fixo = true;
+      return link;
+    });
+  }
+
   function montarConfig(t) {
     var porOrdem = function (a, b) {
       return a.ordem - b.ordem;
@@ -184,9 +207,7 @@
       githubUrl: safeUrl(t.github_url),
       linkedinUrl: safeUrl(t.linkedin_url),
       logos: { dark: safeUrl(t.logo_dark), light: safeUrl(t.logo_light) },
-      links: (t.links || []).sort(porOrdem).map(function (l) {
-        return { label: l.rotulo, url: safeUrl(l.url), icon: l.icone, type: l.tipo };
-      }),
+      links: mesclarLinks(t.links, t.turma_links_globais),
       disciplinas: (t.disciplinas || []).sort(porOrdem).map(function (x) {
         return {
           nome: x.nome,
@@ -216,18 +237,34 @@
     };
   }
 
+  // vira true quando o banco ainda não tem os links globais (evita repetir a consulta que falha)
+  var semGlobais = false;
+
   function buscarTurma(slug) {
     var base =
       "*,disciplinas(*),links(*),aulas(*,disciplinas(nome))," +
       "avaliacoes(*,disciplinas(nome)),monitorias(*,disciplinas(nome))";
     var caminho = "turmas?slug=eq." + encodeURIComponent(slug) + "&ativa=eq.true&select=";
-    var comCurso = base.replace("*,", "*,cursos(nome,sigla,nivel),");
-    return rest(caminho + encodeURIComponent(comCurso))
+    var curso = "cursos(nome,sigla,nivel),";
+    var globais = ",turma_links_globais(ordem,links_globais(id,rotulo,url,icone,tipo))";
+    var consulta = function (comCurso, comGlobais) {
+      var select = comCurso ? base.replace("*,", "*," + curso) : base;
+      return rest(caminho + encodeURIComponent(select + (comGlobais ? globais : "")));
+    };
+    var faltaTabela = function (err) {
+      return err && (err.status === 400 || err.status === 404);
+    };
+    // banco sem a migração dos links globais ou dos cursos: tenta sem eles
+    var primeira = semGlobais ? consulta(true, false) : consulta(true, true);
+    return primeira
       .catch(function (err) {
-        // banco sem a migração 03 (tabela de cursos): tenta sem o curso
-        if (err && (err.status === 400 || err.status === 404))
-          return rest(caminho + encodeURIComponent(base));
-        throw err;
+        if (!faltaTabela(err) || semGlobais) throw err;
+        semGlobais = true;
+        return consulta(true, false);
+      })
+      .catch(function (err) {
+        if (!faltaTabela(err)) throw err;
+        return consulta(false, false);
       })
       .then(function (rows) {
         return rows.length ? montarConfig(rows[0]) : null;

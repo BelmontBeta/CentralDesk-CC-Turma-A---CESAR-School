@@ -127,6 +127,7 @@
     if (e.code === "23505") return "Já existe um item com esse nome ou endereço.";
     if (e.code === "23514") return "Algum campo tem valor inválido. Confira e tente de novo.";
     if (e.code === "42501") return "Você não tem permissão para isso.";
+    if (e.code === "SEM_LINHA") return "Sem permissão ou item não encontrado.";
     if (FRASES_DO_BANCO.test(e.message || "")) return e.message;
     return "Algo deu errado. Tente de novo.";
   }
@@ -409,7 +410,8 @@
     cursos: { label: "Cursos", especial: true, master: true },
     solicitacoes: { label: "Pedidos", especial: true, master: true },
     turma: { label: "Turma", especial: true },
-    ciclo: { label: "Ciclo do semestre", especial: true },
+    ciclo: { label: "Ciclo do semestre", curto: "Ciclo", especial: true },
+    globais: { label: "Links globais", curto: "Globais", especial: true, master: true },
     membros: { label: "Membros", especial: true, master: true },
     historico: { label: "Histórico", especial: true },
   };
@@ -553,6 +555,7 @@
     aulas: { nome: "aula", novo: "nova aula" },
     monitorias: { nome: "monitoria", novo: "nova monitoria" },
     links: { nome: "link", novo: "novo link" },
+    links_globais: { nome: "link global", novo: "novo link global" },
     disciplinas: { nome: "disciplina", novo: "nova disciplina" },
   };
 
@@ -822,7 +825,7 @@
           dup.addEventListener("click", function () { if (novoApi) novoApi.preencher(reg); });
           btns.appendChild(dup);
         }
-        if (def.ordenavel) {
+        if (def.ordenavel && !def.semSetas) {
           var sobe = el("button", "btn btn-icone", "↑");
           var desce = el("button", "btn btn-icone", "↓");
           sobe.type = desce.type = "button";
@@ -862,15 +865,19 @@
             }
             return cdConfirm({
               titulo: def.tabela === "disciplinas" ? "Excluir a disciplina “" + reg.nome + "”?" : "Excluir este item?",
-              texto: texto,
+              texto: def.textoExcluir || texto,
               itens: itens,
               okLabel: "Excluir",
               perigo: true,
             });
           }).then(function (ok) {
             if (!ok) return;
-            return sb.from(def.tabela).delete().eq("id", reg.id).then(function (r) {
+            var apagar = sb.from(def.tabela).delete().eq("id", reg.id);
+            // a regra de acesso pode apagar 0 linhas sem erro: nos globais isso não é sucesso
+            if (def.global) apagar = apagar.select("id");
+            return apagar.then(function (r) {
               if (r.error) throw r.error;
+              if (def.global && !(r.data && r.data.length)) throw { code: "SEM_LINHA" };
               regs.splice(regs.indexOf(reg), 1);
               delete linhas[reg.id];
               f.remove();
@@ -878,6 +885,7 @@
               atualizarSetas();
               atualizarVazio();
               toast("Item excluído");
+              if (def.aoMudar) def.aoMudar();
               if (def.tabela === "disciplinas") {
                 invalidarConteudo();
                 return carregarDisciplinas();
@@ -900,8 +908,11 @@
         if (primeiro) { primeiro.focus(); return; }
         comBotao(salvar, function () {
           if (novo) {
-            if (def.ordenavel && !dados.ordem) dados.ordem = regs.length + 1;
-            return sb.from(def.tabela).insert(Object.assign({ turma_id: st.turma.id }, dados)).select().single()
+            if (def.ordenavel && !dados.ordem) {
+              dados.ordem = def.proximaOrdem ? def.proximaOrdem() : regs.length + 1;
+            }
+            var extra = def.global ? {} : { turma_id: st.turma.id };
+            return sb.from(def.tabela).insert(Object.assign(extra, dados)).select().single()
               .then(function (r) {
                 if (r.error) throw r.error;
                 regs.push(r.data);
@@ -915,19 +926,24 @@
                 var primeiroCampo = limpa.querySelector("input, select");
                 if (primeiroCampo) primeiroCampo.focus();
                 toast("Item adicionado");
+                if (def.aoMudar) def.aoMudar();
                 if (def.tabela === "disciplinas") {
                   invalidarConteudo();
                   return carregarDisciplinas();
                 }
               });
           }
-          return sb.from(def.tabela).update(dados).eq("id", reg.id).then(function (r) {
+          var gravar = sb.from(def.tabela).update(dados).eq("id", reg.id);
+          if (def.global) gravar = gravar.select("id");
+          return gravar.then(function (r) {
             if (r.error) throw r.error;
+            if (def.global && !(r.data && r.data.length)) throw { code: "SEM_LINHA" };
             Object.assign(reg, dados);
             inicial = JSON.stringify(lerTudo());
             f.classList.remove("dirty");
             colocarNoGrupo(reg, f);
             toast("Alterações salvas");
+            if (def.aoMudar) def.aoMudar();
             if (def.tabela === "disciplinas") {
               invalidarConteudo();
               st.disciplinas.forEach(function (d) { if (d.id === reg.id) d.nome = dados.nome; });
@@ -953,22 +969,240 @@
       atualizarVazio();
     }
 
-    var guardado = lerCache(def.tabela);
+    var guardado = def.global ? null : lerCache(def.tabela);
     if (guardado) return mostrar(guardado);
 
     lista.appendChild(linha(null));
     lista.appendChild(carga);
-    var q = sb.from(def.tabela).select("*").eq("turma_id", st.turma.id);
+    var q = sb.from(def.tabela).select("*");
+    if (!def.global) q = q.eq("turma_id", st.turma.id);
     def.ordem.forEach(function (o) { q = q.order(o[0], { ascending: o[1] }); });
     q.then(function (r) {
       if (obsoleta(n)) return;
       if (r.error) throw r.error;
-      gravarCache(def.tabela, r.data);
+      if (!def.global) gravarCache(def.tabela, r.data);
       mostrar(r.data);
     }).catch(function (e) {
       if (obsoleta(n)) return;
       carga.remove();
       erroAba(lista, e, function () { renderCrud(def); });
+    });
+  }
+
+  /* ---------- links: lista única (locais + globais) e aba Links globais ---------- */
+  // sem a migração 06 as tabelas novas não existem: o painel segue só com os links locais
+  var AVISO_MIGRACAO_06 = "Rode a migração 06 no Supabase para ativar os links globais.";
+
+  function globaisIndisponiveis(erro) {
+    return !!erro;
+  }
+
+  function ordenarAtalhos(itens) {
+    return itens.sort(function (a, b) {
+      if (a.ordem !== b.ordem) return a.ordem - b.ordem;
+      if (a.origem !== b.origem) return a.origem === "local" ? -1 : 1;
+      return String(a.rotulo).localeCompare(String(b.rotulo), "pt-BR");
+    });
+  }
+
+  // locais da turma + globais vinculados; globais = null quando a migração 06 não foi rodada
+  function carregarAtalhos(turmaId) {
+    var locais = sb.from("links").select("id,rotulo,url,icone,tipo,ordem").eq("turma_id", turmaId);
+    var globais = sb.from("turma_links_globais")
+      .select("ordem, links_globais(id,rotulo,url,icone,tipo)").eq("turma_id", turmaId);
+    return Promise.all([locais, globais]).then(function (r) {
+      if (r[0].error) throw r[0].error;
+      var itens = (r[0].data || []).map(function (l) {
+        return { origem: "local", id: l.id, rotulo: l.rotulo, icone: l.icone, tipo: l.tipo, ordem: l.ordem };
+      });
+      if (globaisIndisponiveis(r[1].error)) {
+        st.globaisAtivos = false;
+        return { itens: ordenarAtalhos(itens), globais: false };
+      }
+      st.globaisAtivos = true;
+      (r[1].data || []).forEach(function (v) {
+        var g = v.links_globais;
+        if (!g) return;
+        itens.push({
+          origem: "global", id: g.id, rotulo: g.rotulo, icone: g.icone, tipo: g.tipo, ordem: v.ordem,
+        });
+      });
+      return { itens: ordenarAtalhos(itens), globais: true };
+    });
+  }
+
+  function iconeCadeado() {
+    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "2");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("class", "adm-cadeado");
+    s.innerHTML = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+    return s;
+  }
+
+  // painel "Ordem dos atalhos": setas movem qualquer item; a ordem vai pela RPC reordenar_links
+  function montarOrdemAtalhos(caixa, turmaId, itensIniciais, aoReordenar) {
+    var itens = itensIniciais;
+
+    function salvar(depoisFoco) {
+      var pacote = itens.map(function (i) { return { origem: i.origem, id: i.id }; });
+      return Promise.resolve(sb.rpc("reordenar_links", { t: turmaId, itens: pacote })).then(function (r) {
+        if (r.error) throw r.error;
+        itens.forEach(function (i, idx) { i.ordem = idx; });
+        invalidarConteudo();
+        toast("Ordem dos atalhos salva");
+        desenhar(depoisFoco);
+        if (aoReordenar) aoReordenar();
+      }).catch(function (e) {
+        toast(erroMsg(e), true);
+        return carregarAtalhos(turmaId).then(function (c) {
+          itens = c.itens;
+          desenhar();
+        });
+      });
+    }
+
+    function mover(i, delta) {
+      var j = i + delta;
+      if (j < 0 || j >= itens.length) return Promise.resolve();
+      var tmp = itens[i];
+      itens[i] = itens[j];
+      itens[j] = tmp;
+      return salvar({ indice: j, seta: delta < 0 ? "sobe" : "desce" });
+    }
+
+    function desenhar(foco) {
+      caixa.textContent = "";
+      caixa.appendChild(el("h2", "adm-ordem-titulo", "Ordem dos atalhos"));
+      caixa.appendChild(el("p", "muted small",
+        "É a ordem em que os atalhos aparecem para os alunos. Use as setas para mudar. " +
+        "Os atalhos com cadeado são fixos da administração: só dá para mudar a posição deles."));
+      var lista = el("ol", "adm-ordem");
+      var botoes = {};
+      itens.forEach(function (it, i) {
+        var li = el("li", "adm-ordem-item" + (it.origem === "global" ? " fixo" : ""));
+        li.appendChild(el("span", "adm-ordem-icone", it.icone || ""));
+        var texto = el("span", "adm-ordem-texto");
+        texto.appendChild(el("span", "adm-ordem-nome", it.rotulo));
+        if (it.tipo === "pdf") texto.appendChild(el("span", "tag", "PDF"));
+        if (it.origem === "global") {
+          var fixo = el("span", "adm-ordem-fixo");
+          fixo.title = "Só a administração altera";
+          fixo.appendChild(iconeCadeado());
+          fixo.appendChild(el("span", "", "Fixo (administração)"));
+          texto.appendChild(fixo);
+        }
+        li.appendChild(texto);
+        var sobe = el("button", "btn btn-icone", "↑");
+        var desce = el("button", "btn btn-icone", "↓");
+        sobe.type = desce.type = "button";
+        sobe.setAttribute("aria-label", "Subir " + it.rotulo);
+        desce.setAttribute("aria-label", "Descer " + it.rotulo);
+        sobe.disabled = i === 0;
+        desce.disabled = i === itens.length - 1;
+        sobe.addEventListener("click", function () { comBotao(sobe, function () { return mover(i, -1); }); });
+        desce.addEventListener("click", function () { comBotao(desce, function () { return mover(i, 1); }); });
+        li.appendChild(sobe);
+        li.appendChild(desce);
+        botoes[i] = { sobe: sobe, desce: desce };
+        lista.appendChild(li);
+      });
+      caixa.appendChild(lista);
+      if (foco && botoes[foco.indice]) {
+        var alvo = botoes[foco.indice][foco.seta];
+        (alvo.disabled ? botoes[foco.indice][foco.seta === "sobe" ? "desce" : "sobe"] : alvo).focus();
+      }
+    }
+
+    desenhar();
+    return {
+      atualizar: function (novos) { itens = novos; desenhar(); },
+    };
+  }
+
+  function renderLinks() {
+    var body = $("#tab-body");
+    var n = st.seq;
+    var turmaId = st.turma.id;
+    body.textContent = "";
+    body.appendChild(skeletons(3));
+    carregarAtalhos(turmaId).then(function (c) {
+      if (obsoleta(n)) return;
+      var def = TABS.links;
+      var painel = null;
+      var nLista = n;
+      if (c.globais) {
+        // a ordem passa a ser do painel único: o formulário não tem setas nem campo de ordem
+        def = Object.assign({}, TABS.links, {
+          semSetas: true,
+          campos: TABS.links.campos.filter(function (x) { return x.k !== "ordem"; }),
+          proximaOrdem: function () { return c.itens.length; },
+          aoMudar: function () {
+            carregarAtalhos(turmaId).then(function (novo) {
+              if (obsoleta(nLista) || !painel) return;
+              c.itens = novo.itens;
+              painel.atualizar(novo.itens);
+            });
+          },
+        });
+      }
+      renderCrud(def);
+      nLista = st.seq; // renderCrud abre uma nova rodada
+      if (c.globais) {
+        var caixa = el("section", "adm-card adm-ordem-card");
+        caixa.setAttribute("aria-label", "Ordem dos atalhos");
+        painel = montarOrdemAtalhos(caixa, turmaId, c.itens);
+        body.insertBefore(caixa, body.firstChild);
+      } else if (st.isMaster) {
+        var nota = el("div", "adm-card");
+        nota.appendChild(msgBox("warn", AVISO_MIGRACAO_06));
+        body.insertBefore(nota, body.firstChild);
+      }
+    }).catch(function (e) {
+      if (!obsoleta(n)) erroAba(body, e, renderLinks);
+    });
+  }
+
+  // aba "Links globais" (só master): valem para todas as turmas
+  function renderGlobais() {
+    var body = $("#tab-body");
+    var n = st.seq;
+    body.textContent = "";
+    body.appendChild(skeletons(2));
+    Promise.resolve(sb.from("links_globais").select("id").limit(1)).then(function (r) {
+      if (obsoleta(n)) return;
+      if (r.error) {
+        st.globaisAtivos = false;
+        body.textContent = "";
+        var caixa = el("div", "adm-card");
+        caixa.appendChild(msgBox("warn", AVISO_MIGRACAO_06));
+        body.appendChild(caixa);
+        return;
+      }
+      renderCrud({
+        label: "Links globais",
+        tabela: "links_globais",
+        global: true,
+        ordem: [["criado_em", true]],
+        vazio: { tipo: "pdf" },
+        aviso: "Estes atalhos aparecem para todas as turmas. Cada turma escolhe a posição deles. " +
+          "O endereço pode ser um link https (por exemplo, do Drive) ou um caminho assets/pdfs/… quando o tipo for PDF.",
+        textoExcluir: "Este atalho vai sumir de todas as turmas. Essa ação não pode ser desfeita.",
+        campos: [
+          { k: "icone", l: "Ícone", t: "text", nulo: true, ph: "📖" },
+          { k: "rotulo", l: "Nome", t: "text" },
+          { k: "url", l: "Endereço", t: "text", url: true, ph: "https://… ou assets/pdfs/arquivo.pdf" },
+          { k: "tipo", l: "Tipo", t: "select", op: [["pdf", "PDF"], ["link", "Link"]] },
+        ],
+        aoMudar: invalidarConteudo,
+      });
+    }).catch(function (e) {
+      if (!obsoleta(n)) erroAba(body, e, renderGlobais);
     });
   }
 
@@ -1775,6 +2009,12 @@
   var ROT = {
     avaliacoes: "Prova", aulas: "Aula", monitorias: "Monitoria", links: "Link", disciplinas: "Disciplina",
     membros: "Membro", turmas: "Turma", solicitacoes: "Pedido", cursos: "Curso", perfis: "Perfil",
+    links_globais: "Atalho global", links_ordem: "Atalhos",
+  };
+  // entradas sem "Desfazer": o motivo aparece no lugar do botão
+  var SEM_DESFAZER = {
+    links_globais: "Excluir ou alterar atalhos globais não pode ser desfeito aqui.",
+    links_ordem: "Mudar a ordem dos atalhos não pode ser desfeito aqui.",
   };
   var ACAO = { INSERT: "adicionou", UPDATE: "alterou", DELETE: "excluiu" };
   var DESFAZIVEL = ["avaliacoes", "aulas", "monitorias", "links", "disciplinas", "membros", "turmas"];
@@ -1832,7 +2072,8 @@
     var d = h.depois || h.antes || {};
     var disc = ctx.disc[d.disciplina_id] || "";
     var partes;
-    if (h.tabela === "links") partes = [d.rotulo];
+    if (h.tabela === "links" || h.tabela === "links_globais") partes = [d.rotulo];
+    else if (h.tabela === "links_ordem") partes = ["reordenou os atalhos"];
     else if (h.tabela === "avaliacoes") partes = [d.tipo, fmtDataIso(d.data), disc];
     else if (h.tabela === "aulas") {
       var dia = DIAS.filter(function (x) { return x[0] === d.dia_semana; })[0];
@@ -2023,7 +2264,8 @@
       var resumo = resumoHistorico(h, ctx);
       var item = el("div", "hist-item");
       item.appendChild(el("time", "", quando(h.em)));
-      item.appendChild(el("span", "tag " + h.acao, ACAO[h.acao] || h.acao));
+      var acaoTxt = h.tabela === "links_ordem" ? "reordenou" : ACAO[h.acao] || h.acao;
+      item.appendChild(el("span", "tag " + h.acao, acaoTxt));
       item.appendChild(el("strong", "", ROT[h.tabela] || h.tabela));
       item.appendChild(el("span", "muted", resumo));
       if (h.operacao) item.appendChild(el("span", "tag aviso", rotuloOperacao(h.operacao)));
@@ -2032,6 +2274,8 @@
       }
       if (h.desfeito_em) {
         item.appendChild(el("span", "muted small", "desfeito em " + quando(h.desfeito_em)));
+      } else if (SEM_DESFAZER[h.tabela]) {
+        item.appendChild(el("span", "muted small", SEM_DESFAZER[h.tabela]));
       } else if (st.isMaster && DESFAZIVEL.indexOf(h.tabela) >= 0 && !(h.tabela === "turmas" && h.acao !== "UPDATE")) {
         item.appendChild(botaoDesfazer(h, resumo, ctx));
       }
@@ -3200,7 +3444,7 @@
     var conteudo = ["avaliacoes", "aulas", "monitorias", "links", "disciplinas"];
     if (st.isMaster) {
       return [
-        ["Administração", ["visao", "solicitacoes", "ciclo", "cursos"]],
+        ["Administração", ["visao", "solicitacoes", "ciclo", "cursos", "globais"]],
         ["Turma", ["turma", "membros", "historico"]],
         ["Conteúdo da turma", conteudo],
       ];
@@ -3318,11 +3562,11 @@
       botoes.setAttribute("role", "presentation");
       grupo[1].forEach(function (k) {
         var b = el("button", "", TABS[k].label);
-        if (k === "ciclo") {
-          // no celular o rótulo encurta; o nome completo fica no aria-label
+        if (TABS[k].curto) {
+          // em tela estreita o chip usa o rótulo curto; o nome completo fica no aria-label
           b.textContent = "";
           b.appendChild(el("span", "tab-longo", TABS[k].label));
-          b.appendChild(el("span", "tab-curto", "Ciclo"));
+          b.appendChild(el("span", "tab-curto", TABS[k].curto));
           b.setAttribute("aria-label", TABS[k].label);
         }
         b.type = "button";
@@ -3383,6 +3627,8 @@
     if (st.tab === "solicitacoes") return renderSolicitacoes();
     if (st.tab === "membros") return renderMembros();
     if (st.tab === "historico") return renderHistorico();
+    if (st.tab === "globais") return renderGlobais();
+    if (st.tab === "links") return renderLinks();
     renderCrud(def);
   }
 
@@ -3794,6 +4040,9 @@
           "Veja quem tem acesso a cada turma. Aqui você também pode tirar o acesso de alguém."),
         passoTour("#tab-cursos", "Cursos",
           "Gerencie os cursos que organizam as turmas no seletor do site."),
+        passoTour("#tab-globais", "Links globais",
+          "Cadastre os atalhos que aparecem em todas as turmas, como o Manual do Estudante. " +
+          "Cada turma escolhe a posição deles."),
         passoTour("#tab-ciclo", "Ciclo do semestre",
           "Faça a virada de semestre e crie o novo período. " +
           "Antes de limpar, o sistema guarda um backup automático por 30 dias."),

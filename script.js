@@ -674,7 +674,6 @@ function buildHighlight(cfg) {
   var hy = $("#highlight-days");
   var hl = $("#highlight-label");
   var hc = $("#highlight-count");
-  var pre = hc.querySelector(".prox-pre");
   var hdate = $("#highlight-date");
   var hdisc = $("#highlight-disc");
   var hsr = $("#highlight-sr");
@@ -720,15 +719,16 @@ function buildHighlight(cfg) {
   hr.textContent = n.sala ? "Sala: " + semEmoji(n.sala) : "";
 
   if (n.days <= 7) sec.classList.add("is-soon");
+  hc.classList.remove("eh-palavra");
 
   if (n.days === 0 || n.days === 1) {
     var palavra = n.days === 0 ? "hoje" : "amanhã";
-    pre.hidden = true;
-    hy.textContent = palavra;
+    hc.classList.add("eh-palavra");
+    hy.textContent = maiuscula(palavra);
     hl.textContent = "";
     hsr.textContent = "A prova de " + n.disciplina + " é " + palavra + ", " + quando + ".";
   } else {
-    pre.hidden = false;
+    hc.classList.remove("eh-palavra");
     hy.textContent = n.days;
     hl.textContent = "dias";
     hsr.textContent = n.days + " dias até a prova de " + n.disciplina + ", " + quando + ".";

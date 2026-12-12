@@ -1935,3 +1935,71 @@ a.cd-brand:focus-visible {
     display: inline;
   }
 }
+
+/* ---------- aba Links: ordem dos atalhos (locais + globais) ---------- */
+.adm-ordem-card {
+  margin-bottom: 16px;
+}
+
+.adm-ordem-titulo {
+  margin: 0 0 4px;
+  font-family: var(--cd-font-titulo);
+  font-size: 1.05rem;
+}
+
+.adm-ordem {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.adm-ordem-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  min-height: 48px;
+  border: var(--cd-borda);
+  border-radius: var(--cd-r-md);
+  background: var(--bg-up, var(--cd-card));
+}
+
+.adm-ordem-item.fixo {
+  background: var(--cd-suave);
+}
+
+.adm-ordem-icone {
+  flex: none;
+  width: 1.5em;
+  text-align: center;
+}
+
+.adm-ordem-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.adm-ordem-nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.adm-ordem-fixo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cd-apagado);
+  font-size: 0.8125rem;
+}
+
+.adm-cadeado {
+  width: 14px;
+  height: 14px;
+}

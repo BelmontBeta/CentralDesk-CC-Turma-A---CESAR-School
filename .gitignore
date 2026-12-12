@@ -39,3 +39,10 @@ desktop.ini
 *.swp
 .claude/
 *.log
+
+# vídeos, gravações e capturas de testes (pesados, não vão para o repositório do site)
+*.webm
+*.mp4
+gravacoes/
+.playwright/
+tour-teste.html
