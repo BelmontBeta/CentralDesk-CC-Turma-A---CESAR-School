@@ -112,6 +112,8 @@
       "Turma não encontrada",
       "Arquivo de backup",
       "Backup sem",
+      "e-mail desta pessoa ainda não foi confirmado",
+      "atingiu o limite de",
     ].join("|"),
     "i"
   );
@@ -131,6 +133,23 @@
     if (FRASES_DO_BANCO.test(e.message || "")) return e.message;
     return "Algo deu errado. Tente de novo.";
   }
+  // o PostgREST corta a resposta em max_rows (padrão 1000): busca em blocos até acabar.
+  // montar() devolve uma consulta nova a cada chamada, com ordem estável.
+  function buscarTudo(montar) {
+    var TAMANHO = 1000;
+    var juntos = [];
+    function proximo(inicio) {
+      return Promise.resolve(montar().range(inicio, inicio + TAMANHO - 1)).then(function (r) {
+        if (r.error) throw r.error;
+        var bloco = r.data || [];
+        juntos = juntos.concat(bloco);
+        if (bloco.length < TAMANHO) return { data: juntos, error: null };
+        return proximo(inicio + TAMANHO);
+      });
+    }
+    return proximo(0);
+  }
+
   // só http(s) é aceito em links salvos (o banco também confere, ver migracao-04)
   // links do Classroom sem o código da turma (…/c/) ou com /u/<n>/ de uma conta específica não funcionam para os colegas
   function classroomAviso(v) {
@@ -1820,15 +1839,25 @@
 
     // busca pedidos e membros; devolve false se a tela já mudou
     function carregarDados() {
+      // pendentes primeiro, paginados até acabar (spam antigo não esconde pedido real);
+      // os já decididos entram depois, só os 500 mais novos
       return Promise.all([
-        sb.from("solicitacoes").select("*").order("criado_em", { ascending: false }).limit(500),
+        buscarTudo(function () {
+          return sb.from("solicitacoes").select("*").eq("status", "pendente")
+            .order("criado_em", { ascending: false }).order("id");
+        }),
+        sb.from("solicitacoes").select("*").neq("status", "pendente")
+          .order("criado_em", { ascending: false }).limit(500),
         sb.from("membros").select("turma_id,user_id"),
       ]).then(function (res) {
         if (obsoleta(n)) return false;
         if (res[0].error) throw res[0].error;
-        var novos = res[0].data;
+        if (res[1].error) throw res[1].error;
+        var novos = (res[0].data || []).concat(res[1].data || []).sort(function (a, b) {
+          return a.criado_em < b.criado_em ? 1 : -1;
+        });
         var porTurma = {};
-        (res[1].data || []).forEach(function (m) {
+        (res[2].data || []).forEach(function (m) {
           (porTurma[m.turma_id] = porTurma[m.turma_id] || []).push(m.user_id);
         });
         var decisores = novos.map(function (s) { return s.decidido_por; }).filter(function (v, i, a) {
@@ -2746,7 +2775,9 @@
   }
 
   function exportarPedidosCsv() {
-    return Promise.resolve(sb.from("solicitacoes").select("*").order("criado_em", { ascending: false }))
+    return buscarTudo(function () {
+      return sb.from("solicitacoes").select("*").order("criado_em", { ascending: false }).order("id");
+    })
       .then(function (r) {
         if (r.error) throw r.error;
         var linhas = [["Data", "Nome", "E-mail", "Curso", "Ingresso", "Letra", "Turma pedida", "Status"]];
@@ -2989,13 +3020,13 @@
       });
     }));
     g.appendChild(botao("Virar semestre das turmas ativas", "", function () {
-      var ativas = st.turmas.filter(function (x) { return x.ativa && !x.modo_ferias; });
-      if (!ativas.length) return toast("Todas as turmas ativas já estão em modo férias.", true);
+      var ativas = st.turmas.filter(function (x) { return x.ativa && x.semestre_virado !== x.semestre; });
+      if (!ativas.length) return toast("Todas as turmas ativas já tiveram o semestre virado.", true);
       return cdConfirm({
         titulo: "Virar o semestre de " + ativas.length + " turma(s)?",
         texto: "Todas entram em modo férias e avançam para o próximo semestre:",
         itens: ativas.map(function (x) { return x.nome + ": " + x.semestre + " → " + proximoSem(x.semestre); }),
-        nota: "Turmas que já estão em modo férias não avançam de novo. Nada é apagado.",
+        nota: "Turmas que já tiveram o semestre virado neste ciclo não avançam de novo. Nada é apagado.",
         okLabel: "Virar semestre",
       }).then(function (c) {
         if (!c) return;
