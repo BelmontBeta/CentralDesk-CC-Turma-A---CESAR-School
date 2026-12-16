@@ -698,6 +698,8 @@ function buildHighlight(cfg) {
   if (!futuras.length) {
     sec.classList.add("is-vazio");
     hc.hidden = true;
+    $("#highlight-kicker").textContent = "Sua próxima prova";
+    $("#highlight-lista").hidden = true;
     ht.textContent = "Nenhuma prova marcada.";
     hd.textContent = "Quando o representante cadastrar, ela aparece aqui.";
     hr.textContent = "";
@@ -706,34 +708,136 @@ function buildHighlight(cfg) {
   }
 
   var n = futuras[0];
+  var doDia = futuras.filter(function (p) {
+    return p.days === n.days;
+  });
   var d = partesDaData(n.data);
   var dateObj = new Date(d.ano, d.mes, d.dia);
   var quando = maiuscula(
     dateObj.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" }),
   );
+  var varias = doDia.length > 1;
 
   hc.hidden = false;
-  ht.textContent = n.disciplina;
-  hdisc.textContent = n.tipo || "";
-  hdate.textContent = quando;
-  hd.textContent = horarioUtil(n.horario) ? "Horário: " + n.horario : "";
-  hr.textContent = n.sala ? "Sala: " + semEmoji(n.sala) : "";
+  if (varias) preencherVariasProvas(doDia, quando);
+  else preencherUmaProva(n, quando);
 
   if (n.days <= 7) sec.classList.add("is-soon");
   hc.classList.remove("eh-palavra");
+
+  var nomes = doDia.map(function (p) {
+    return p.disciplina;
+  });
+  var provaDe = varias ? "as provas de " + listaComE(nomes) : "a prova de " + n.disciplina;
 
   if (n.days === 0 || n.days === 1) {
     var palavra = n.days === 0 ? "hoje" : "amanhã";
     hc.classList.add("eh-palavra");
     hy.textContent = maiuscula(palavra);
     hl.textContent = "";
-    hsr.textContent = "A prova de " + n.disciplina + " é " + palavra + ", " + quando + ".";
+    hsr.textContent =
+      maiuscula(provaDe) + (varias ? " são " : " é ") + palavra + ", " + quando + ".";
   } else {
     hc.classList.remove("eh-palavra");
     hy.textContent = n.days;
     hl.textContent = "dias";
-    hsr.textContent = n.days + " dias até a prova de " + n.disciplina + ", " + quando + ".";
+    hsr.textContent = n.days + " dias até " + provaDe + ", " + quando + ".";
   }
+}
+
+// "A, B e C"
+function listaComE(itens) {
+  if (itens.length < 2) return itens.join("");
+  return itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1];
+}
+
+// uma prova só: layout de sempre
+function preencherUmaProva(n, quando) {
+  $("#highlight-kicker").textContent = "Sua próxima prova";
+  $("#highlight-title").textContent = n.disciplina;
+  $("#highlight-disc").textContent = n.tipo || "";
+  $("#highlight-date").textContent = quando;
+  $("#highlight-description").textContent = horarioUtil(n.horario) ? "Horário: " + n.horario : "";
+  $("#highlight-room").textContent = n.sala ? "Sala: " + semEmoji(n.sala) : "";
+  $("#highlight-lista").hidden = true;
+  $("#highlight-lista").innerHTML = "";
+}
+
+// várias provas no mesmo dia: data + contagem no título e uma linha por matéria
+var MAX_PROVAS_NO_CARD = 3;
+
+function preencherVariasProvas(doDia, quando) {
+  var itens = doDia
+    .map(function (p) {
+      return {
+        disciplina: p.disciplina,
+        tipo: p.tipo || "",
+        horario: horarioUtil(p.horario) ? String(p.horario).trim() : "",
+        sala: p.sala ? semEmoji(p.sala) : "",
+      };
+    })
+    .sort(function (a, b) {
+      if (a.horario !== b.horario) {
+        if (!a.horario) return 1;
+        if (!b.horario) return -1;
+        return a.horario < b.horario ? -1 : 1;
+      }
+      return a.disciplina.localeCompare(b.disciplina, "pt-BR");
+    });
+
+  // campo igual em todas as provas aparece uma vez; o que difere vai em cada linha
+  var campos = ["tipo", "horario", "sala"];
+  var comum = {};
+  campos.forEach(function (campo) {
+    var igual = itens.every(function (i) {
+      return i[campo] === itens[0][campo];
+    });
+    if (igual) comum[campo] = itens[0][campo];
+  });
+
+  $("#highlight-kicker").textContent = "Suas próximas provas";
+  $("#highlight-title").textContent = quando + " · " + itens.length + " provas";
+  $("#highlight-disc").textContent = "";
+  $("#highlight-date").textContent = "";
+  $("#highlight-description").textContent = textoDosCampos(comum);
+  $("#highlight-room").textContent = "";
+
+  var lista = $("#highlight-lista");
+  lista.innerHTML = "";
+  itens.slice(0, MAX_PROVAS_NO_CARD).forEach(function (i) {
+    var li = createEl("li", "prox-item");
+    li.appendChild(createEl("span", "prox-item-nome", i.disciplina));
+    var diferentes = {};
+    campos.forEach(function (campo) {
+      if (!(campo in comum)) diferentes[campo] = i[campo];
+    });
+    var meta = textoDosCampos(diferentes);
+    if (meta) li.appendChild(createEl("span", "prox-item-meta", meta));
+    lista.appendChild(li);
+  });
+
+  var sobram = itens.length - MAX_PROVAS_NO_CARD;
+  if (sobram > 0) {
+    var li = createEl("li", "prox-item");
+    var mais = createEl("a", "prox-mais", "+" + sobram + " no mesmo dia");
+    mais.href = "#provas-section";
+    mais.addEventListener("click", function (e) {
+      e.preventDefault();
+      $("#highlight-botao").click();
+    });
+    li.appendChild(mais);
+    lista.appendChild(li);
+  }
+  lista.hidden = false;
+}
+
+// "Prova Final · 08:15 · Sala: A confirmar", só com os campos que existem
+function textoDosCampos(campos) {
+  var partes = [];
+  if (campos.tipo) partes.push(campos.tipo);
+  if (campos.horario) partes.push(campos.horario);
+  if (campos.sala) partes.push("Sala: " + campos.sala);
+  return partes.join(" · ");
 }
 
 /* ══════════════════════════════════════════════

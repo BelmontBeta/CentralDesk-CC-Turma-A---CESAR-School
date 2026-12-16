@@ -953,6 +953,46 @@ body[data-view="erro"] .turma-only {
   margin-bottom: 20px;
 }
 
+/* várias provas no mesmo dia */
+.prox-lista {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.prox-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.prox-item:first-child {
+  border-top: 0;
+}
+
+.prox-item-nome {
+  font-weight: 500;
+}
+
+.prox-item-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.prox-mais {
+  color: var(--accent-text, var(--muted));
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prox-lista[hidden] {
+  display: none;
+}
+
 .prox.is-vazio .prox-bloco {
   margin-bottom: 0;
 }
