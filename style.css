@@ -1770,6 +1770,22 @@ body[data-view="erro"] .turma-only {
   font-weight: 500;
 }
 
+/* segunda linha do rodapé: links discretos */
+.rodape-secundarios .btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.rodape-secundarios .btn:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
 /* ══════════ BARRA DE SEÇÕES ══════════ */
 
 .faixa-abas {
