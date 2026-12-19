@@ -15,8 +15,8 @@
   <title>Painel · CentralDesk</title>
   <!-- tema: aplicado antes de pintar (theme.js é compartilhado com o site público) -->
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=34" />
-  <link rel="stylesheet" href="admin.css?v=31" />
+  <link rel="stylesheet" href="style.css?v=35" />
+  <link rel="stylesheet" href="admin.css?v=33" />
   <link rel="stylesheet" href="tour.css?v=1" />
 </head>
 <body class="adm-page">
@@ -104,6 +104,14 @@
 
     <!-- PAINEL -->
     <section id="view-panel" class="hidden" aria-label="Painel de edição">
+      <section class="cd-confirmar hidden" id="aviso-confirmar"
+        aria-labelledby="confirmar-tit" aria-live="polite">
+        <h2 id="confirmar-tit">Novo semestre: confirme sua permanência</h2>
+        <p id="confirmar-txt"></p>
+        <button type="button" class="btn btn-primary" id="confirmar-btn">
+          Confirmo que continuo
+        </button>
+      </section>
       <div class="cd-pendencias hidden" id="faixa-pend" role="status">
         <p id="faixa-pend-txt"></p>
         <button type="button" class="btn" id="faixa-pend-ir">Ver pedidos</button>
@@ -203,6 +211,7 @@
     </section>
 
     </div>
+    <p class="small muted cd-links"><a href="privacidade.html">Política de privacidade</a></p>
   </main>
 
   <div class="adm-toast" id="toast" role="status" aria-atomic="true"></div>
@@ -213,6 +222,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
   <script src="tour.js?v=1"></script>
-  <script src="admin.js?v=30"></script>
+  <script src="admin.js?v=32"></script>
 </body>
 </html>

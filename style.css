@@ -2547,3 +2547,16 @@ body[data-view="erro"] .turma-only {
     stroke-dashoffset: 0;
   }
 }
+
+/* pictogramas dos cursos (assets/cursos.svg) e sprite de ícones */
+.curso-soft {
+  fill: var(--curso-soft);
+}
+
+.curso-fundo-2 {
+  fill: var(--curso-fundo-2, transparent);
+}
+
+.sprite-oculto {
+  position: absolute;
+}

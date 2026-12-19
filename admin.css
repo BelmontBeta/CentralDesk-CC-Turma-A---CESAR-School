@@ -1580,6 +1580,79 @@ a.cd-brand:focus-visible {
   margin: 0;
 }
 
+/* ---------- confirmação semestral ---------- */
+.cd-confirmar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: var(--cd-r-md);
+  background: var(--cd-laranja-leve);
+  border: var(--cd-borda);
+}
+
+.cd-confirmar h2,
+.cd-confirmar p {
+  margin: 0;
+}
+
+.cd-confirmar h2 {
+  font-size: 1.05rem;
+}
+
+.cd-confirmar.vencido {
+  border-color: var(--cd-perigo, #b3261e);
+}
+
+.conf-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.conf-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.conf-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.conf-selo {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cd-perigo, #b3261e);
+}
+
+.conf-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .conf-acoes,
+  .conf-acoes .btn {
+    width: 100%;
+  }
+}
+
 /* ---------- visão geral ---------- */
 .visao-grade {
   display: grid;
@@ -2002,4 +2075,23 @@ a.cd-brand:focus-visible {
 .adm-cadeado {
   width: 14px;
   height: 14px;
+}
+
+/* aviso de coleta de dados no cadastro */
+.adm .cd-aviso-coleta {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: var(--cd-borda);
+  border-radius: 12px;
+  font-size: 0.9375rem;
+}
+
+.adm .cd-aviso-coleta p {
+  margin-bottom: 12px;
+}
+
+.adm .cd-aviso-coleta label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }

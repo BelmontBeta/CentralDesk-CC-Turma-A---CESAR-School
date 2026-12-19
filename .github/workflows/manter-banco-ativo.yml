@@ -9,6 +9,9 @@ on:
   # permite rodar à mão pela aba Actions
   workflow_dispatch:
 
+# o job só faz uma consulta com curl: não precisa de nenhuma permissão no repositório
+permissions: {}
+
 jobs:
   ping:
     runs-on: ubuntu-latest

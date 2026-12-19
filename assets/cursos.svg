@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprite-oculto">
   <!--
     Pictogramas dos cursos do CentralDesk (viewBox 120x120).
     Uso: <svg><use href="assets/cursos.svg#cur-cc"></use></svg>
-    Traço: currentColor (cor do curso). Preenchimento: a cor de apoio do curso (variável curso-soft).
+    Traço: currentColor (cor do curso). Preenchimento: a cor de apoio do curso (variável curso-soft),
+    como atributo fill (a CSP bloqueia estilo embutido no arquivo).
     Ids: cur-cc, cur-si, cur-dsg, cur-adm, cur-ads, cur-bdd, cur-sdi, cur-gti,
     cur-esp-dados, cur-esp-seg, cur-esp-soft, cur-esp-gestao, cur-esp-design,
     cur-esp-outros, cur-neutro. Mais: ilu-vazio e ilu-ferias.
   -->
   <defs>
-
     <!-- Ciência da Computação: chaves, cursor e broto -->
     <symbol id="cur-cc" viewBox="0 0 120 120">
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
@@ -16,16 +16,16 @@
         <path d="M40.4 28.1 L22.1 57.5 Q20.5 60 22.1 62.5 L40.4 91.9 Q41.5 93.6 43.2 92.5
                  L44.8 91.5 Q46.5 90.4 45.4 88.7 L28.4 61.3 Q27.6 60 28.4 58.7 L45.4 31.3
                  Q46.5 29.6 44.8 28.5 L43.2 27.5 Q41.5 26.4 40.4 28.1 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <path d="M79.6 28.1 L97.9 57.5 Q99.5 60 97.9 62.5 L79.6 91.9 Q78.5 93.6 76.8 92.5
                  L75.2 91.5 Q73.5 90.4 74.6 88.7 L91.6 61.3 Q92.4 60 91.6 58.7 L74.6 31.3
                  Q73.5 29.6 75.2 28.5 L76.8 27.5 Q78.5 26.4 79.6 28.1 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <rect x="57" y="37" width="6" height="46" rx="3" transform="rotate(16 60 60)"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <path d="M99.5 60 C102 51 101 45 104 38" />
-        <path d="M104 38 C96 38 92 33 93 27 C100 27 105 31 104 38 Z" style="fill: var(--curso-soft)" />
-        <path d="M103 40 C109 38 113 33 112 27 C105 28 102 33 103 40 Z" style="fill: var(--curso-soft)" />
+        <path d="M104 38 C96 38 92 33 93 27 C100 27 105 31 104 38 Z" class="curso-soft" fill="var(--curso-soft)" />
+        <path d="M103 40 C109 38 113 33 112 27 C105 28 102 33 103 40 Z" class="curso-soft" fill="var(--curso-soft)" />
       </g>
     </symbol>
 
@@ -39,7 +39,7 @@
         <circle cx="29" cy="32" r="9" />
         <circle cx="91" cy="32" r="9" />
         <circle cx="60" cy="58" r="3.5" />
-        <circle cx="60" cy="92" r="11" style="fill: var(--curso-soft)" />
+        <circle cx="60" cy="92" r="11" class="curso-soft" fill="var(--curso-soft)" />
       </g>
     </symbol>
 
@@ -51,7 +51,7 @@
         <circle cx="18" cy="98" r="5" />
         <circle cx="96" cy="90" r="5" />
         <g transform="rotate(40 78 38)">
-          <rect x="70" y="8" width="16" height="44" rx="6" style="fill: var(--curso-soft)" />
+          <rect x="70" y="8" width="16" height="44" rx="6" class="curso-soft" fill="var(--curso-soft)" />
           <path d="M70 52 C72 58 76 66 78 70 C80 66 84 58 86 52" />
           <path d="M70 22 H86" />
         </g>
@@ -68,7 +68,7 @@
         <rect x="45" y="14" width="10" height="16" rx="4" transform="rotate(180 50 54)" />
         <rect x="45" y="14" width="10" height="16" rx="4" transform="rotate(240 50 54)" />
         <rect x="45" y="14" width="10" height="16" rx="4" transform="rotate(300 50 54)" />
-        <circle cx="50" cy="54" r="24" style="fill: var(--curso-soft)" />
+        <circle cx="50" cy="54" r="24" class="curso-soft" fill="var(--curso-soft)" />
         <circle cx="50" cy="54" r="8.5" />
         <path d="M60 106 C88 106 107 90 108 64" />
         <path d="M100 72 L108 62 L116 72" />
@@ -79,7 +79,7 @@
     <symbol id="cur-ads" viewBox="0 0 120 120">
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
-        <rect x="13" y="22" width="94" height="76" rx="13" style="fill: var(--curso-soft)" />
+        <rect x="13" y="22" width="94" height="76" rx="13" class="curso-soft" fill="var(--curso-soft)" />
         <path d="M14 42 H106" />
         <circle cx="26" cy="32" r="2.5" fill="currentColor" />
         <circle cx="37" cy="32" r="2.5" fill="currentColor" />
@@ -95,8 +95,8 @@
          stroke-linejoin="round">
         <path d="M26 72 V86 C26 92 41 97 60 97 C79 97 94 92 94 86 V72" />
         <path d="M26 50 V64 C26 70 41 75 60 75 C79 75 94 70 94 64 V50" />
-        <path d="M26 28 V42 C26 48 41 53 60 53 C79 53 94 48 94 42 V28" style="fill: var(--curso-soft)" />
-        <ellipse cx="60" cy="28" rx="34" ry="12" style="fill: var(--curso-soft)" />
+        <path d="M26 28 V42 C26 48 41 53 60 53 C79 53 94 48 94 42 V28" class="curso-soft" fill="var(--curso-soft)" />
+        <ellipse cx="60" cy="28" rx="34" ry="12" class="curso-soft" fill="var(--curso-soft)" />
       </g>
     </symbol>
 
@@ -105,7 +105,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M60 12 C72 20 86 22 98 22 C99 52 92 85 60 107 C28 85 21 52 22 22 C34 22 48 20 60 12 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <circle cx="60" cy="52" r="8" />
         <path d="M60 60 V77" />
       </g>
@@ -116,7 +116,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <rect x="22" y="70" width="17" height="34" rx="6" />
-        <rect x="52" y="56" width="17" height="48" rx="6" style="fill: var(--curso-soft)" />
+        <rect x="52" y="56" width="17" height="48" rx="6" class="curso-soft" fill="var(--curso-soft)" />
         <rect x="82" y="78" width="17" height="26" rx="6" />
         <path d="M16 50 C28 38 38 54 52 38 C64 25 76 40 94 20" />
         <circle cx="96" cy="18" r="5" fill="currentColor" />
@@ -134,7 +134,7 @@
         <circle cx="77" cy="54" r="4.5" />
         <circle cx="98" cy="34" r="4.5" />
         <path d="M95 70 C96 84 99 88 112 90 C99 92 96 96 95 110 C94 96 91 92 78 90 C91 88 94 84 95 70 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
       </g>
     </symbol>
 
@@ -143,7 +143,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M40 54 V40 C40 20 74 20 74 40 V54" />
-        <rect x="28" y="52" width="58" height="46" rx="13" style="fill: var(--curso-soft)" />
+        <rect x="28" y="52" width="58" height="46" rx="13" class="curso-soft" fill="var(--curso-soft)" />
         <circle cx="96" cy="94" r="8" />
         <path d="M90 88 L64 62" />
       </g>
@@ -154,7 +154,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M60 60 C48 28 12 26 12 60 C12 94 48 92 60 60 C72 28 108 26 108 60 C108 94 72 92 60 60 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <path d="M57 46 C52 46 51 50 51 54 C51 58 50 60 45 60 C50 60 51 62 51 66 C51 70 52 74 57 74" />
         <path d="M63 46 C68 46 69 50 69 54 C69 58 70 60 75 60 C70 60 69 62 69 66 C69 70 68 74 63 74" />
       </g>
@@ -165,7 +165,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <g transform="rotate(-8 34 40)">
-          <rect x="14" y="20" width="40" height="40" rx="8" style="fill: var(--curso-soft)" />
+          <rect x="14" y="20" width="40" height="40" rx="8" class="curso-soft" fill="var(--curso-soft)" />
           <path d="M23 34 H45" />
         </g>
         <g transform="rotate(7 86 34)">
@@ -186,9 +186,9 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M20 30 C20 21 27 16 36 16 H82 C91 16 98 21 98 30 V58 C98 67 91 72 82 72 H52 L33 90 V72 H36 C27 72 20 67 20 58 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <g transform="rotate(38 88 74)">
-          <rect x="80" y="50" width="16" height="44" rx="6" style="fill: var(--curso-fundo-2)" />
+          <rect x="80" y="50" width="16" height="44" rx="6" class="curso-fundo-2" fill="var(--curso-fundo-2, transparent)" />
           <path d="M80 94 C82 100 86 106 88 110 C90 106 94 100 96 94" />
           <path d="M80 64 H96" />
         </g>
@@ -199,7 +199,7 @@
     <symbol id="cur-esp-outros" viewBox="0 0 120 120">
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
-        <path d="M60 36 C48 28 30 28 15 34 V94 C30 88 48 88 60 96 Z" style="fill: var(--curso-soft)" />
+        <path d="M60 36 C48 28 30 28 15 34 V94 C30 88 48 88 60 96 Z" class="curso-soft" fill="var(--curso-soft)" />
         <path d="M60 36 C72 28 90 28 105 34 V94 C90 88 72 88 60 96 Z" />
         <path d="M25 48 C33 46 41 47 50 51" />
         <path d="M25 60 C33 58 41 59 50 63" />
@@ -212,7 +212,7 @@
     <symbol id="cur-neutro" viewBox="0 0 120 120">
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
-        <rect x="28" y="12" width="64" height="94" rx="11" style="fill: var(--curso-soft)" />
+        <rect x="28" y="12" width="64" height="94" rx="11" class="curso-soft" fill="var(--curso-soft)" />
         <path d="M40 12 V106" />
         <path d="M78 12 V106" />
         <rect x="48" y="30" width="24" height="18" rx="5" />
@@ -225,11 +225,11 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M30 18 C30 14 33 12 37 12 H74 C78 12 81 14 81 18 V94 C81 98 78 100 74 100 H37 C33 100 30 98 30 94 Z"
-              style="fill: var(--curso-soft)" />
+              class="curso-soft" fill="var(--curso-soft)" />
         <path d="M42 34 H68" opacity="0.5" />
         <path d="M42 46 H62" opacity="0.5" />
         <g transform="rotate(35 88 78)">
-          <rect x="80" y="50" width="16" height="44" rx="6" style="fill: var(--curso-fundo-2, transparent)" />
+          <rect x="80" y="50" width="16" height="44" rx="6" class="curso-fundo-2" fill="var(--curso-fundo-2, transparent)" />
           <path d="M80 94 C82 100 86 106 88 110 C90 106 94 100 96 94" />
         </g>
       </g>
@@ -240,7 +240,7 @@
       <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
          stroke-linejoin="round">
         <path d="M10 90 H110" />
-        <path d="M30 90 A26 26 0 0 1 82 90 Z" style="fill: var(--curso-soft)" />
+        <path d="M30 90 A26 26 0 0 1 82 90 Z" class="curso-soft" fill="var(--curso-soft)" />
         <path d="M56 54 V46" />
         <path d="M33 64 L27 58" />
         <path d="M77 64 L82 59" />

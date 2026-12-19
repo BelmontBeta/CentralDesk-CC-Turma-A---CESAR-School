@@ -13,8 +13,8 @@
   />
   <title>Pedir acesso de edição · CentralDesk</title>
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="style.css?v=34" />
-  <link rel="stylesheet" href="admin.css?v=22" />
+  <link rel="stylesheet" href="style.css?v=35" />
+  <link rel="stylesheet" href="admin.css?v=23" />
 </head>
 <body class="adm-page">
   <a class="cd-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -125,7 +125,8 @@
           </div>
           <div class="field full">
             <label for="c-msg">Por que você quer editar?</label>
-            <input id="c-msg" name="motivo" maxlength="500" placeholder="Ex.: sou o representante da turma" autocomplete="off" />
+            <input id="c-msg" name="motivo" maxlength="500" placeholder="Ex.: sou o representante da turma" autocomplete="off" aria-describedby="h-msg" />
+            <p class="hint" id="h-msg">Não escreva dados sensíveis aqui (saúde, religião, opinião política etc.).</p>
           </div>
         </div>
       </fieldset>
@@ -133,6 +134,25 @@
       <!-- anti-robô: pessoas não veem este campo -->
       <div class="sr-trap" aria-hidden="true">
         <input id="c-site" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <!-- aviso de coleta (LGPD): detalhes completos em privacidade.html -->
+      <div class="cd-aviso-coleta" id="aviso-coleta">
+        <p>
+          <strong>O que fazemos com seus dados.</strong> Usamos nome, e-mail, curso, semestre e
+          turma só para conferir se você é representante e liberar o acesso. Quem vê o pedido é o
+          administrador do site (master). WhatsApp e matrícula são opcionais. Matrícula, telefone e
+          mensagem são apagados 90 dias depois da decisão do seu pedido. Pedidos recusados são
+          apagados em 90 dias; os aprovados, cerca de 6 meses depois da decisão, se você deixar de
+          ser representante. A limpeza é feita pelo administrador, que também remove o seu acesso
+          se você não confirmar a permanência a cada semestre.
+        </p>
+        <label class="check" for="c-aceite">
+          <input id="c-aceite" name="aceite" type="checkbox" required aria-describedby="e-aceite" />
+          <span>Tenho 18 anos ou mais e li e entendi a
+            <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a></span>
+        </label>
+        <p class="field-err" id="e-aceite" role="alert"></p>
       </div>
 
       <div class="field">
@@ -152,7 +172,7 @@
       </ol>
     </div>
 
-    <p class="small muted mt-18 cd-links">Já tem conta? <a href="admin.html">Entrar no painel</a> <a href="index.html">Voltar ao site</a></p>
+    <p class="small muted mt-18 cd-links">Já tem conta? <a href="admin.html">Entrar no painel</a> <a href="index.html">Voltar ao site</a> <a href="privacidade.html">Privacidade</a></p>
   </main>
 
   <div class="adm-toast" id="toast" role="status" aria-live="polite"></div>
@@ -160,6 +180,6 @@
   <!-- supabase-js em versão exata + SRI (para atualizar: troque a versão e gere o sha384 do arquivo) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="supabase-config.js"></script>
-  <script src="cadastro.js?v=10"></script>
+  <script src="cadastro.js?v=11"></script>
 </body>
 </html>

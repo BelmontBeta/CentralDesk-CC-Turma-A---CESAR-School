@@ -8,8 +8,10 @@
 - A chave pública (publishable/anon) fica no cliente por desenho (`supabase-config.js`). Toda a autorização
   está no banco (`supabase/*.sql`), não no JavaScript.
 - Operado por uma pessoa (o master, dono do projeto). Não há servidor próprio nem função de borda.
-- Vercel serve a raiz do repositório sem `vercel.json` e sem cabeçalhos de segurança customizados
-  (assumed). Isso inclui `supabase/*.sql` e `tools/`, que são públicos de qualquer forma.
+- CSP e demais cabeçalhos de segurança: tratados por `vercel.json` (tratado; **pendente de teste em
+  prévia da Vercel** antes de valer como enforced). Antes disso a Vercel servia a raiz sem cabeçalhos
+  customizados. `supabase/*.sql`, `tools/`, `docs/` e os .md não são mais publicados (`.vercelignore`);
+  mesmo assim o SQL não contém segredo e a segurança não depende de ele ser secreto.
 - Não vão para produção como funcionalidade: `_arquivo/`, `tools/gerar-seed.js`, `supabase/seed.sql`,
   `supabase/exemplo-*.sql`, `README.md`.
 - Estado do banco: o README diz que nenhuma migração foi rodada ainda por quem mantém o código. A análise
@@ -216,8 +218,33 @@
     `.github/workflows/manter-banco-ativo.yml` (passo "Consultar o banco").
   - I3 Links externos abrem com `rel="noopener noreferrer"`. Enforced: `index.html` (links de rodapé e
     WhatsApp); `script.js` (`window.open(..., "noopener")`).
-- sinks: scripts e fontes de terceiros sem CSP; cache do navegador e da Vercel; permissões do `GITHUB_TOKEN`
+- sinks: scripts e fontes de terceiros (CSP em `vercel.json`, pendente de teste em prévia); cache do navegador e da Vercel; permissões do `GITHUB_TOKEN`
   do workflow (padrão do repositório, sem bloco `permissions`, assumed).
+
+### S7 LGPD: cadastro, retenção, exclusão e registro
+- paths: `cadastro.html`, `cadastro.js`, `supabase/migracao-08-lgpd.sql`,
+  `supabase/migracao-09-confirmacao-semestral.sql`, `docs/LGPD-registro-de-operacoes.md`
+- reached by: P2 (cadastro), P4 master (exclusão, exportação, limpeza)
+- input: nome, e-mail, matrícula, telefone e mensagem do cadastro; pedidos de titulares
+- invariants:
+  - I1 Só o master lê `solicitacoes`, `perfis` completos e `registro_lgpd`; `anon` não tem acesso a
+    `solicitacoes`, `perfis`, `membros` e `historico`. Enforced: `migracao-08` (revoke) e as policies.
+  - I2 Retenção: recusadas apagadas 90 dias após a decisão; aprovadas de quem não é mais membro, 6 meses
+    após a decisão (aproximação); matrícula, telefone e mensagem zerados 90 dias após a decisão, em
+    `solicitacoes` e em `auth.users.raw_user_meta_data`; campos pessoais no histórico removidos após 12
+    meses. Enforced só quando o master roda `limpar_dados_pessoais_vencidos` (botão no painel) ou se o
+    `pg_cron` for ligado; nada roda sozinho por padrão. Apenas o master (ou o SQL Editor/`pg_cron`, sem
+    `auth.uid()`) a executa.
+  - I3 Exclusão a pedido: `master_apagar_confirmacoes` e depois `master_apagar_titular` removem
+    confirmações, membros, solicitações e perfil e anonimizam o histórico; a conta em `auth.users` é apagada à mão no painel do Supabase. Recusa apagar master.
+  - I4 Cada exportação, exclusão e limpeza é registrada em `registro_lgpd` (art. 37), sem dado pessoal;
+    ninguém grava nessa tabela pela API.
+- sinks: `historico` e `backups_turma` (30 dias) guardam cópias de linhas; e-mail digitado no cadastro só
+  vale com confirmação (migração 07).
+- Limites: o aceite (18 anos e política) é validado só no navegador; o prazo de 30 dias da confirmação
+  semestral reinicia se o master corrige o semestre à mão; `backups_turma` guarda `user_id` por 30 dias;
+  `decidido_por` de ex-master pode travar o "Delete user". Ver `docs/LGPD-registro-de-operacoes.md`.
+- Não validado: as migrações 08 e 09 não foram executadas em nenhum banco (assumed correta pela leitura).
 
 ## Global invariants
 - G1 A chave que está no repositório é a publishable/anon; nenhuma secret ou service_role aparece nos
@@ -230,5 +257,5 @@
 - G4 Operações destrutivas do master gravam snapshot e histórico em lote e podem ser revertidas. Enforced:
   `supabase/migracao-05-ciclo-semestre.sql` `snapshot_turma`, `limpar_dados`; `migracao-04` `auditar`.
 - G5 Deploy e configuração do Supabase (confirmação de e-mail, política de senha, limites de taxa, URLs
-  de redirecionamento, `pg_cron` ativo, sem cabeçalhos de segurança na Vercel) não estão no repositório
+  de redirecionamento, `pg_cron` ativo, cabeçalhos da Vercel só valem depois de testados em prévia) não estão no repositório
   (assumed).

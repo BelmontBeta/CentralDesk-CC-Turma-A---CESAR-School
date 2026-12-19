@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!--
+  REVISAR: validar com encarregado/advogado.
+  Texto escrito por quem mantém o site (aluno), com base no que o código faz hoje.
+  Para trocar nome ou e-mail do controlador, edite SÓ o bloco id="controlador" abaixo.
+-->
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Política de privacidade e termos de uso do CentralDesk." />
+  <link rel="icon" type="image/x-icon" href="assets/images/school_laranja.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Onest:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <title>Privacidade e termos de uso · CentralDesk</title>
+  <script src="theme.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=35" />
+  <link rel="stylesheet" href="admin.css?v=23" />
+</head>
+<body class="adm-page">
+  <a class="cd-skip" href="#conteudo">Pular para o conteúdo</a>
+  <main class="adm adm-narrow" id="conteudo" tabindex="-1">
+    <div class="cd-brandbar">
+      <a class="cd-brand" href="index.html" aria-label="CentralDesk: voltar para o início do site">
+        <img class="cd-logo cd-logo-claro" src="assets/images/school_laranja.png"
+          alt="" width="88" height="88" />
+        <img class="cd-logo cd-logo-escuro" src="assets/images/logo-cesar-school-branca.png"
+          alt="" width="88" height="88" />
+        <span class="cd-brand-nome">CentralDesk</span>
+      </a>
+      <button type="button" class="cd-theme" data-theme-toggle aria-label="Alternar entre tema claro e escuro">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+
+    <h1>Privacidade e termos de uso</h1>
+    <p class="cd-contexto">Versão 1.0 · em vigor desde 18/12/2026 (2026-12-18)</p>
+    <p class="muted cd-intro">
+      Aqui está, em palavras simples, quais dados o CentralDesk usa, para quê, por quanto tempo
+      e como você pode pedir para ver, corrigir ou apagar.
+    </p>
+
+    <!-- 1. quem somos -->
+    <section class="adm-card" aria-labelledby="p-quem">
+      <h2 id="p-quem">1. Quem somos</h2>
+      <p>
+        O CentralDesk é um site da turma: mostra provas, grade semanal, monitorias e links úteis.
+        Ele é feito e mantido por um aluno. <strong>Não é um canal oficial da CESAR School</strong>
+        nem fala em nome dela.
+      </p>
+      <!-- BLOCO ÚNICO do controlador: troque nome e e-mail só aqui -->
+      <div id="controlador">
+        <p>
+          <strong>Controlador dos dados:</strong>
+          <span id="controlador-nome">Caio Belmont</span>, operador do projeto e ex-representante
+          de Ciência da Computação (CESAR School).
+        </p>
+        <p>
+          <strong>Contato (privacidade e pedidos de titulares):</strong>
+          <a id="controlador-email" href="mailto:helpcentraldesk@gmail.com">helpcentraldesk@gmail.com</a>
+        </p>
+      </div>
+      <p class="small muted">
+        Como é um projeto de uma pessoa só, esse contato também faz o papel de encarregado
+        (art. 41 da LGPD).
+      </p>
+    </section>
+
+    <!-- 2. dados e finalidades -->
+    <section class="adm-card" aria-labelledby="p-dados">
+      <h2 id="p-dados">2. Quais dados usamos, para quê e por quanto tempo</h2>
+
+      <h3>2.1 Pedido de acesso de representante</h3>
+      <p>
+        Só quem pede para editar uma turma (cadastro.html) entrega dados. Eles são:
+        nome, e-mail, curso, semestre de ingresso, turma, matrícula (opcional), WhatsApp
+        (opcional), a mensagem que você escrever e a senha.
+      </p>
+      <ul>
+        <li><strong>Para quê:</strong> conferir se você é mesmo representante e liberar (ou não) a edição da sua turma.</li>
+        <li><strong>Base legal:</strong> procedimento preliminar a um vínculo que você mesmo pediu e legítimo interesse de manter o painel seguro (art. 7º, V e IX da LGPD). Para o telefone opcional, o seu consentimento (art. 7º, I): informar o WhatsApp é voluntário e você pode retirar o consentimento quando quiser.</li>
+        <li><strong>Quem vê:</strong> o administrador do site (master), na tela de pedidos.</li>
+        <li><strong>Senha:</strong> fica guardada de forma embaralhada (hash) no serviço de autenticação do Supabase. Nem o administrador consegue ler a sua senha.</li>
+        <li><strong>Por quanto tempo:</strong> matrícula, telefone e mensagem são apagados 90 dias depois que o seu pedido é decidido (aprovado ou recusado). Pedidos recusados são apagados por inteiro em 90 dias. Pedidos aprovados de quem deixou de ser representante são apagados cerca de 6 meses depois da decisão, e o histórico de alterações perde os dados pessoais após 12 meses. Esses prazos são aplicados quando o administrador roda a limpeza no painel (ou se ela for agendada); não é uma rotina que roda sozinha por padrão.</li>
+        <li><strong>Confirmação a cada semestre:</strong> quem é representante confirma no painel que continua e que o site pode manter seus dados. Sem essa confirmação, o administrador do site remove o seu acesso e apaga os seus dados. A remoção do login e do perfil de quem deixa de ser representante é feita pelo administrador.</li>
+        <li><strong>Aceite:</strong> ao enviar o pedido você declara ter 18 anos ou mais e ter lido esta política. Guardamos a versão da política aceita (1.0) e a data e hora do aceite junto ao cadastro da conta.</li>
+      </ul>
+      <p>
+        Não escreva dados sensíveis (saúde, religião, opinião política, origem etc.) no campo
+        de mensagem. Se escrever, apagaremos assim que virmos.
+      </p>
+
+      <h3>2.2 Uso público do site (quem só consulta)</h3>
+      <p>
+        Para ver a turma você <strong>não cria conta</strong> e o site <strong>não usa cookies
+        próprios</strong>. Ele guarda alguns itens no próprio aparelho (localStorage e
+        sessionStorage), que nunca saem dele por conta própria:
+      </p>
+      <ul>
+        <li><strong>Tema</strong> (claro ou escuro) e <strong>curso</strong> lembrado, para a cor do site ficar como você deixou.</li>
+        <li><strong>Turma escolhida</strong> e <strong>cache da turma</strong> (dados públicos de provas e grade), para abrir mais rápido e funcionar com internet ruim.</li>
+        <li><strong>Tour guiado</strong>: se você já viu cada passo, para não repetir.</li>
+        <li><strong>Rascunho do cadastro</strong> (só para representantes): nome, curso, semestre e turma, por até 30 minutos. Nunca senha, e-mail, telefone, matrícula ou mensagem.</li>
+        <li>Itens temporários da aba (sessionStorage): avisos de tela. Somem ao fechar a aba.</li>
+      </ul>
+      <p>
+        <strong>Como apagar:</strong> limpe os dados do site nas configurações do navegador. Quem
+        entra no painel também tem a sessão de login guardada pelo Supabase no navegador; ela
+        some ao sair do painel.
+        Base legal: execução do serviço que você pediu e legítimo interesse (art. 7º, V e IX).
+        Esses itens não identificam você.
+      </p>
+    </section>
+
+    <!-- 3. terceiros -->
+    <section class="adm-card" aria-labelledby="p-terceiros">
+      <h2 id="p-terceiros">3. Quem mais participa (operadores e terceiros)</h2>
+      <p>Para o site funcionar, outros serviços recebem alguns dados técnicos, como o seu endereço IP e o tipo de navegador:</p>
+      <ul>
+        <li><strong>Supabase</strong>: banco de dados e login dos representantes. Guarda os dados do item 2.1 e os dados públicos das turmas.</li>
+        <li><strong>Vercel</strong>: hospedagem do site. Registra acessos (IP, data, página) para segurança e funcionamento.</li>
+        <li><strong>Google Fonts</strong>: entrega as fontes de letra, pedidas ao abrir qualquer página. Vê o seu IP.</li>
+        <li><strong>jsDelivr</strong>: entrega a biblioteca do Supabase nas páginas de cadastro e do painel. Vê o seu IP.</li>
+        <li><strong>api.qrserver.com</strong>: gera o QR Code. Só recebe o endereço da turma quando você abre a janela do QR Code.</li>
+      </ul>
+      <p>
+        <strong>Transferência internacional (art. 33 da LGPD):</strong> esses serviços podem
+        processar dados fora do Brasil, principalmente nos Estados Unidos. Eles seguem as próprias
+        políticas e contratos de proteção de dados; usamos só o necessário e não vendemos nem
+        compartilhamos dados para publicidade.
+      </p>
+    </section>
+
+    <!-- 4. direitos -->
+    <section class="adm-card" aria-labelledby="p-direitos">
+      <h2 id="p-direitos">4. Seus direitos (art. 18 da LGPD)</h2>
+      <p>Você pode pedir, a qualquer momento:</p>
+      <ul>
+        <li>confirmar se tratamos seus dados e ter acesso a eles;</li>
+        <li>corrigir dados incompletos, errados ou desatualizados;</li>
+        <li>apagar dados, anonimizar ou bloquear o que for desnecessário;</li>
+        <li>levar seus dados para outro serviço (portabilidade);</li>
+        <li>saber com quem compartilhamos e retirar o consentimento;</li>
+        <li>reclamar à ANPD (Autoridade Nacional de Proteção de Dados).</li>
+      </ul>
+      <p>
+        <strong>Como pedir:</strong> escreva para o e-mail do controlador (item 1), do e-mail que
+        usou no cadastro, dizendo o que quer. <strong>Respondemos em até 15 dias.</strong>
+        Podemos pedir uma confirmação de identidade antes de entregar dados.
+      </p>
+    </section>
+
+    <!-- 5. segurança -->
+    <section class="adm-card" aria-labelledby="p-seguranca">
+      <h2 id="p-seguranca">5. Segurança e incidentes</h2>
+      <ul>
+        <li>O site é servido por HTTPS.</li>
+        <li>O banco usa regras de acesso por linha (RLS): cada pessoa só lê e altera o que o seu papel permite.</li>
+        <li>Senhas são guardadas em hash (embaralhadas) e ninguém consegue lê-las.</li>
+        <li>Nenhum sistema é 100% seguro. Se houver um incidente que possa causar risco ou dano relevante, avisaremos a ANPD e as pessoas afetadas (art. 48 da LGPD), dizendo o que aconteceu e o que fazer.</li>
+      </ul>
+    </section>
+
+    <!-- 6. crianças e adolescentes -->
+    <section class="adm-card" aria-labelledby="p-menores">
+      <h2 id="p-menores">6. Crianças e adolescentes</h2>
+      <p>
+        O serviço é para estudantes universitários e o cadastro de representante é para maiores de
+        18 anos. Se soubermos que um menor enviou dados, apagaremos.
+      </p>
+    </section>
+
+    <!-- 7. termos de uso -->
+    <section class="adm-card" aria-labelledby="p-termos">
+      <h2 id="p-termos">7. Termos de uso (resumo)</h2>
+      <ul>
+        <li>O site é gratuito, feito por um aluno, e as informações vêm dos representantes. <strong>Confira sempre com o professor e os canais oficiais</strong> da CESAR School antes de decidir algo importante, como datas de prova.</li>
+        <li>Representantes devem publicar só informação verdadeira e de interesse da turma, sem dados pessoais de colegas, sem ofensas e sem conteúdo ilegal.</li>
+        <li>Não tente burlar o login, sobrecarregar o site nem acessar dados de outras turmas.</li>
+        <li>Podemos suspender o acesso de quem descumprir estes termos.</li>
+        <li>O site é oferecido como está, sem garantia de funcionamento contínuo.</li>
+      </ul>
+    </section>
+
+    <!-- 8. alterações -->
+    <section class="adm-card" aria-labelledby="p-alteracoes">
+      <h2 id="p-alteracoes">8. Alterações deste texto</h2>
+      <p>
+        Se algo mudar, atualizamos esta página, a data de vigência e a versão. Mudanças que
+        afetem o que fazemos com os seus dados serão avisadas no site.
+      </p>
+      <p><strong>Versão 1.0 · vigência: 18/12/2026.</strong></p>
+    </section>
+
+    <p class="small muted mt-18 cd-links">
+      <a href="index.html">Voltar ao site</a>
+      <a href="cadastro.html">Pedir acesso</a>
+    </p>
+  </main>
+</body>
+</html>

@@ -16,7 +16,7 @@ var CREDITO =
   "Feito por Caio Belmont, ex-representante de Ciência da Computação 2026.1 · CESAR School";
 var GITHUB_URL = "https://github.com/BelmontBeta";
 var LINKEDIN_URL = "https://www.linkedin.com/in/caio-belmont-29b6191aa/";
-var SPRITE_CURSOS = "assets/cursos.svg?v=7";
+var SPRITE_CURSOS = "assets/cursos.svg?v=9";
 
 var state = {
   cfg: null,

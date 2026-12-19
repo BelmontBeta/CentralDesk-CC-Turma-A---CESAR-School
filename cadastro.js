@@ -101,7 +101,7 @@
     else raiz.removeAttribute("data-curso");
     caixa.classList.toggle("hidden", !chave);
     if (!chave) return;
-    $("#c-previa-uso").setAttribute("href", "assets/cursos.svg?v=7#cur-" + chave);
+    $("#c-previa-uso").setAttribute("href", "assets/cursos.svg?v=9#cur-" + chave);
     $("#c-previa-txt").textContent = curso.nome;
   }
 
@@ -136,6 +136,12 @@ var hoje = new Date();
     { id: "#c-ingresso", err: "#e-ingresso", msg: "Escolha o semestre em que você entrou.", ok: function (v) { return !!v; } },
     { id: "#c-senha", err: "#e-senha", msg: "A senha precisa ter pelo menos 8 caracteres.", ok: function (v) { return v.length >= 8; } },
     { id: "#c-senha2", err: "#e-senha2", vazio: "Repita a senha.", msg: "As duas senhas estão diferentes. Digite de novo.", ok: function (v) { return v.length >= 8 && v === $("#c-senha").value; } },
+    {
+      id: "#c-aceite",
+      err: "#e-aceite",
+      msg: "Confirme que você tem 18 anos ou mais e leu a política de privacidade.",
+      ok: function () { return $("#c-aceite").checked; },
+    },
   ];
 
   function validarCampo(r) {
@@ -205,6 +211,8 @@ var hoje = new Date();
           matricula: $("#c-matricula").value.trim(),
           telefone: $("#c-tel").value.trim(),
           mensagem: $("#c-msg").value.trim(),
+          aceite_politica: "1.0",
+          aceite_em: new Date().toISOString(),
         },
       },
     }).then(function (r) {

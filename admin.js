@@ -431,6 +431,12 @@
     turma: { label: "Turma", especial: true },
     ciclo: { label: "Ciclo do semestre", curto: "Ciclo", especial: true },
     globais: { label: "Links globais", curto: "Globais", especial: true, master: true },
+    confirmacoes: {
+      label: "Confirmações do semestre",
+      curto: "Confirmações",
+      especial: true,
+      master: true,
+    },
     membros: { label: "Membros", especial: true, master: true },
     historico: { label: "Histórico", especial: true },
   };
@@ -3472,13 +3478,282 @@
     });
   }
 
+  /* ---------- confirmação semestral (LGPD) ---------- */
+  // texto-base do aviso; o master também copia este texto para lembrar quem faltou
+  var TEXTO_CONFIRMACAO =
+    "Novo semestre: confirme que você continua como representante e que o site pode " +
+    "manter seus dados (nome, e-mail e o que você informou no cadastro). ";
+  var TEXTO_CONFIRMACAO_FIM =
+    "Se não confirmar, o administrador poderá remover seu acesso e apagar seus dados.";
+
+  // função ainda não criada no banco (migração 09 não aplicada): ignora em silêncio
+  function rpcInexistente(e) {
+    var m = String((e && e.message) || "");
+    if (!e) return false;
+    return e.code === "42883" || e.code === "PGRST202" || /could not find the function/i.test(m);
+  }
+
+  // representante: aviso no topo do painel; não bloqueia nenhuma edição
+  function verificarConfirmacao(user) {
+    var aviso = $("#aviso-confirmar");
+    aviso.classList.add("hidden");
+    return Promise.resolve(sb.rpc("minha_confirmacao_pendente")).then(function (r) {
+      if (st.user !== user) return;
+      if (r.error) {
+        if (!rpcInexistente(r.error)) console.warn("[admin] confirmação", r.error);
+        return;
+      }
+      var d = r.data;
+      if (!d || !d.pendente) return;
+      var txt = $("#confirmar-txt");
+      txt.textContent = TEXTO_CONFIRMACAO;
+      if (d.vencido) {
+        txt.appendChild(document.createTextNode("O prazo já venceu. "));
+      } else if (d.dias_restantes != null) {
+        var n = Math.max(d.dias_restantes, 0);
+        txt.appendChild(document.createTextNode("Prazo: " + n + (n === 1 ? " dia. " : " dias. ")));
+      }
+      txt.appendChild(document.createTextNode(TEXTO_CONFIRMACAO_FIM + " "));
+      var link = el("a", "", "Política de privacidade");
+      link.href = "privacidade.html";
+      txt.appendChild(link);
+      aviso.classList.toggle("vencido", !!d.vencido);
+      aviso.classList.remove("hidden");
+      var btn = $("#confirmar-btn");
+      btn.onclick = function () {
+        comBotao(btn, function () {
+          return Promise.resolve(sb.rpc("confirmar_permanencia")).then(function (x) {
+            if (x.error) throw x.error;
+            aviso.classList.add("hidden");
+            toast("Permanência confirmada. Obrigado!");
+          });
+        });
+      };
+    }).catch(function (e) {
+      if (!rpcInexistente(e)) console.warn("[admin] confirmação", e);
+    });
+  }
+
+  // master: quem ainda não confirmou a permanência no semestre
+  function renderConfirmacoes() {
+    st.seq++;
+    var body = $("#tab-body");
+    body.textContent = "";
+    body.appendChild(el("p", "muted small",
+      "A cada semestre cada representante confirma no painel que continua e que o site pode " +
+      "manter seus dados. Quem não confirmar aparece aqui."));
+    var topo = el("div", "adm-card");
+    var resumo = el("p", "", "Carregando…");
+    resumo.setAttribute("role", "status");
+    topo.appendChild(resumo);
+    var acoesTopo = el("div", "conf-acoes");
+    topo.appendChild(acoesTopo);
+    body.appendChild(topo);
+    var lista = el("div", "conf-lista");
+    lista.appendChild(skeletons(3));
+    body.appendChild(lista);
+
+    var faltam = [];
+    var copiar = botao("Copiar texto do lembrete", "", function () {
+      var texto = TEXTO_CONFIRMACAO + TEXTO_CONFIRMACAO_FIM +
+        " Entre no painel e clique em \"Confirmo que continuo\".";
+      return copiarTexto(texto).then(function () {
+        toast("Texto copiado. Cole no e-mail ou no WhatsApp.");
+      });
+    });
+    acoesTopo.appendChild(copiar);
+
+    // limpeza de dados vencidos (migração 08): só roda quando o master clica aqui
+    var limpar = botao("Rodar limpeza de dados vencidos", "btn-perigo", function () {
+      return cdConfirm({
+        titulo: "Rodar a limpeza de dados vencidos?",
+        texto: "Apaga ou zera dados pessoais que passaram do prazo de guarda.",
+        itens: [
+          "Pedidos recusados há mais de 90 dias são apagados.",
+          "Pedidos aprovados há mais de 6 meses, de quem não é mais membro, são apagados.",
+          "Matrícula, telefone e mensagem de pedidos decididos há mais de 90 dias são zerados.",
+          "Dados pessoais do histórico com mais de 12 meses são removidos.",
+          "Isso não dá para desfazer.",
+        ],
+        okLabel: "Rodar limpeza",
+        perigo: true,
+      }).then(function (ok) {
+        if (!ok) return;
+        return Promise.resolve(sb.rpc("limpar_dados_pessoais_vencidos")).then(function (r) {
+          if (r.error) throw r.error;
+          var d = r.data || {};
+          var texto = "Limpeza feita. Recusadas apagadas: " + (d.recusadas_apagadas || 0) +
+            "; aprovadas apagadas: " + (d.aprovadas_apagadas || 0) +
+            "; pedidos zerados: " + (d.solicitacoes_zeradas || 0) +
+            "; cadastros limpos: " + (d.cadastros_limpos || 0) +
+            "; histórico limpo: " + (d.historico_limpo || 0) + ".";
+          resultadoLimpeza.textContent = texto;
+          toast(texto);
+        });
+      });
+    });
+    acoesTopo.appendChild(limpar);
+    var resultadoLimpeza = el("p", "small");
+    resultadoLimpeza.setAttribute("role", "status");
+    topo.appendChild(resultadoLimpeza);
+
+    function linha(p) {
+      var li = el("div", "adm-card conf-linha");
+      li.setAttribute("role", "group");
+      li.setAttribute("aria-label", p.nome || p.email);
+      var info = el("div", "conf-info");
+      var nome = el("strong", "", p.nome || "(sem nome)");
+      if (p.prazo_vencido) nome.appendChild(el("span", "conf-selo", "prazo vencido"));
+      info.appendChild(nome);
+      info.appendChild(el("span", "small", p.email || ""));
+      info.appendChild(el("span", "small muted",
+        "Turma: " + (p.turmas || "-") + " · " +
+        (p.dias_desde_virada == null ? "sem data de virada" :
+          p.dias_desde_virada + " dias desde a virada")));
+      li.appendChild(info);
+      var acoes = el("div", "conf-acoes");
+      var exp = botao("Exportar dados", "", function () {
+        return Promise.resolve(sb.rpc("master_exportar_titular", { p_user_id: p.user_id }))
+          .then(function (r) {
+            if (r.error) throw r.error;
+            baixarArquivo("dados-" + String(p.user_id).slice(0, 8) + ".json",
+              JSON.stringify(r.data, null, 2), "application/json");
+            toast("Arquivo gerado");
+          });
+      });
+      var rotulo = p.nome || p.email || "esta pessoa";
+      exp.setAttribute("aria-label", "Exportar dados de " + rotulo);
+      acoes.appendChild(exp);
+      var rem = el("button", "btn btn-perigo", "Remover e apagar dados");
+      rem.type = "button";
+      rem.setAttribute("aria-label", "Remover e apagar dados de " + rotulo);
+      rem.addEventListener("click", function () { removerSemConfirmar(p, rem, carregar); });
+      acoes.appendChild(rem);
+      li.appendChild(acoes);
+      return li;
+    }
+
+    function carregar() {
+      var m = ++st.seq;
+      lista.textContent = "";
+      lista.appendChild(skeletons(3));
+      Promise.resolve(sb.rpc("master_listar_nao_confirmaram")).then(function (r) {
+        if (m !== st.seq) return;
+        if (r.error) throw r.error;
+        var todos = r.data || [];
+        faltam = todos.filter(function (p) { return !p.confirmou; });
+        var ok = todos.length - faltam.length;
+        resumo.textContent = ok + " de " + todos.length + " confirmaram.";
+        copiar.disabled = !faltam.length;
+        lista.textContent = "";
+        if (!faltam.length) {
+          lista.appendChild(estadoVazio(todos.length
+            ? "Todos os representantes confirmaram neste semestre."
+            : "Nenhum representante encontrado."));
+          return;
+        }
+        faltam.forEach(function (p) { lista.appendChild(linha(p)); });
+        anunciar(faltam.length + " representantes sem confirmar");
+      }).catch(function (e) {
+        if (m !== st.seq) return;
+        resumo.textContent = "";
+        if (rpcInexistente(e)) {
+          lista.textContent = "";
+          lista.appendChild(msgBox("warn",
+            "Esta função precisa da migração 09 no banco (confirmação semestral)."));
+          return;
+        }
+        erroAba(lista, e, carregar);
+      });
+    }
+    carregar();
+  }
+
+  // remover acesso e apagar dados: duas confirmações; o login no Supabase é passo manual
+  function removerSemConfirmar(p, btn, depois) {
+    var quem = (p.nome || "") + " (" + (p.email || "") + ")";
+    cdConfirm({
+      titulo: "Remover e apagar dados?",
+      texto: "Você vai remover o acesso de " + quem + " e apagar os dados dessa pessoa.",
+      itens: [
+        "Os vínculos com as turmas são removidos.",
+        "O cadastro e os pedidos dessa pessoa são apagados.",
+        "Isso não dá para desfazer. Se quiser guardar uma cópia, use Exportar dados antes.",
+      ],
+      okLabel: "Continuar",
+      perigo: true,
+    }).then(function (ok1) {
+      if (!ok1) return;
+      return cdConfirm({
+        titulo: "Última confirmação",
+        texto: "Apagar agora os dados de " + quem + "?",
+        itens: [
+          "Depois disso, apague também o login: no Supabase, abra Authentication, " +
+            "Users, procure " + (p.email || "o e-mail") + " e use Delete user.",
+          "Esse último passo é manual: o painel não consegue fazê-lo.",
+        ],
+        nota: "Sem esse passo a pessoa ainda consegue entrar, mas sem acesso a nenhuma turma.",
+        okLabel: "Apagar dados",
+        perigo: true,
+      });
+    }).then(function (ok2) {
+      if (!ok2) return;
+      // etapa 1 (confirmações) vem antes: se a etapa 2 falhar, nada fica pela metade
+      var etapa = 1;
+      var apagou = false;
+      // a lista é recarregada em qualquer caso (inclusive erro) para mostrar o estado real
+      return comBotao(btn, function () {
+        return Promise.resolve(sb.rpc("master_apagar_confirmacoes", { p_user_id: p.user_id }))
+          .then(function (r) {
+            if (r.error) throw r.error;
+            etapa = 2;
+            return Promise.resolve(sb.rpc("master_apagar_titular",
+              { p_user_id: p.user_id, p_motivo: "Sem confirmação semestral" }));
+          }).then(function (r2) {
+            if (r2.error) throw r2.error;
+            apagou = true;
+            toast("Dados apagados");
+            return cdResultado("Falta um passo manual",
+              "Apague o login de " + (p.email || "essa pessoa") + " no Supabase.",
+              ["Abra o painel do Supabase, Authentication, Users.",
+               "Procure " + (p.email || "o e-mail") + " e clique em Delete user."]);
+          }).catch(function (e) {
+            if (apagou) return;
+            var detalhe = etapa === 1
+              ? "Não foi possível apagar as confirmações; nada foi removido. "
+              : "As confirmações foram apagadas, mas os dados da pessoa não. " +
+                "Tente de novo. ";
+            toast(detalhe + erroMsg(e), true);
+          });
+      }).then(depois);
+    });
+  }
+
+  // copia para a área de transferência (com plano B para navegadores sem a API)
+  function copiarTexto(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(texto);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = el("textarea");
+      ta.value = texto;
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (ok) resolve();
+      else reject(new Error("copia"));
+    });
+  }
+
   /* ---------- navegação ---------- */
   // abas em grupos; o master abre na Visão geral, o representante em Provas
   function estruturaAbas() {
     var conteudo = ["avaliacoes", "aulas", "monitorias", "links", "disciplinas"];
     if (st.isMaster) {
       return [
-        ["Administração", ["visao", "solicitacoes", "ciclo", "cursos", "globais"]],
+        ["Administração", ["visao", "solicitacoes", "ciclo", "cursos", "globais", "confirmacoes"]],
         ["Turma", ["turma", "membros", "historico"]],
         ["Conteúdo da turma", conteudo],
       ];
@@ -3662,6 +3937,7 @@
     if (st.tab === "membros") return renderMembros();
     if (st.tab === "historico") return renderHistorico();
     if (st.tab === "globais") return renderGlobais();
+    if (st.tab === "confirmacoes") return renderConfirmacoes();
     if (st.tab === "links") return renderLinks();
     renderCrud(def);
   }
@@ -3685,7 +3961,7 @@
     else document.documentElement.removeAttribute("data-curso");
     if (!icone) return;
     icone.classList.toggle("hidden", !chave);
-    if (chave) $("#adm-curso-uso").setAttribute("href", "assets/cursos.svg?v=7#cur-" + chave);
+    if (chave) $("#adm-curso-uso").setAttribute("href", "assets/cursos.svg?v=9#cur-" + chave);
   }
 
   function selecionarTurma(id) {
@@ -4209,6 +4485,7 @@
     var icone = $("#adm-curso-ico");
     if (icone) icone.classList.add("hidden");
     $("#faixa-pend").classList.add("hidden");
+    $("#aviso-confirmar").classList.add("hidden");
     $("#turmabar").classList.add("hidden");
     $("#busca-turma").value = "";
     $("#filtro-turma").value = "todas";
@@ -4252,6 +4529,7 @@
       st.tab = abaPadrao();
       $("#turmabar").classList.toggle("hidden", !(st.isMaster && st.turmas.length > 1));
       iniciarPendencias();
+      verificarConfirmacao(user);
       var tem = st.turmas.length > 0;
       show("#view-semacesso", !tem);
       show("#view-turma", tem);
